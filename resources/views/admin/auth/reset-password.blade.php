@@ -38,7 +38,7 @@
                             <label for="reset-password-confirmation" class="form-label">Konfirmasi kata sandi baru</label>
                             <input id="reset-password-confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="form-control">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Simpan Kata Sandi Baru</button>
+                        <button type="submit" class="btn w-100 text-white fw-medium" style="background-color: var(--color-primary);">Simpan Kata Sandi Baru</button>
                     </form>
                 </div></div>
             </div>

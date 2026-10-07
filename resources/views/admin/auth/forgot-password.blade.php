@@ -28,10 +28,11 @@
                                    value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror">
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Kirim Tautan Pemulihan</button>
+                        <button type="submit" class="btn w-100 text-white fw-medium" style="background-color: var(--color-primary);">Kirim Tautan Pemulihan</button>
                     </form>
 
-                    <p class="text-center mt-3 mb-0"><a href="{{ route('admin.login') }}">Kembali ke halaman masuk</a></p>
+                    <p class="text-center mt-3 mb-1 small">Email tidak sampai atau tidak bisa dibuka? <a href="{{ route('admin.password.recovery') }}">Pulihkan dengan kode pemulihan</a></p>
+                    <p class="text-center mt-2 mb-0"><a href="{{ route('admin.login') }}">Kembali ke halaman masuk</a></p>
                 </div></div>
             </div>
         </div>

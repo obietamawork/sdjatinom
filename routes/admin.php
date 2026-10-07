@@ -52,6 +52,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('reset-kata-sandi', [PasswordResetController::class, 'reset'])
             ->middleware('throttle:5,1')
             ->name('password.update');
+        Route::get('pemulihan-kode', [PasswordResetController::class, 'recoveryCodeForm'])
+            ->name('password.recovery');
+        Route::post('pemulihan-kode', [PasswordResetController::class, 'resetWithRecoveryCode'])
+            ->middleware('throttle:5,15')
+            ->name('password.recovery.update');
     });
 
     // Authenticated routes
@@ -66,6 +71,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('profile.edit');
         Route::put('profile', [AdminProfileController::class, 'update'])
             ->name('profile.update');
+        Route::post('profile/kode-pemulihan', [AdminProfileController::class, 'generateRecoveryCodes'])
+            ->middleware('throttle:5,1')
+            ->name('profile.recovery-codes');
 
         Route::post('ai/content-assistant', AiContentAssistantController::class)
             ->name('ai.content-assistant');

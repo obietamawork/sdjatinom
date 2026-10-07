@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Admin\ResetAdminPasswordWithRecoveryCodeAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ForgotAdminPasswordRequest;
 use App\Http\Requests\Auth\ResetAdminPasswordRequest;
+use App\Http\Requests\Auth\ResetAdminPasswordWithRecoveryCodeRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +64,30 @@ class PasswordResetController extends Controller
         if ($status !== Password::PASSWORD_RESET) {
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'Tautan pemulihan tidak valid, telah kedaluwarsa, atau tidak sesuai.']);
+        }
+
+        return redirect()->route('admin.login')
+            ->with('success', 'Kata sandi berhasil diperbarui. Silakan masuk kembali.');
+    }
+
+    public function recoveryCodeForm(): View
+    {
+        return view('admin.auth.recovery-code');
+    }
+
+    public function resetWithRecoveryCode(
+        ResetAdminPasswordWithRecoveryCodeRequest $request,
+        ResetAdminPasswordWithRecoveryCodeAction $action,
+    ): RedirectResponse {
+        $done = $action->execute(
+            $request->string('email')->toString(),
+            $request->string('recovery_code')->toString(),
+            $request->string('password')->toString(),
+        );
+
+        if (! $done) {
+            return back()->withInput($request->only('email'))
+                ->withErrors(['recovery_code' => 'Email atau kode pemulihan tidak sesuai, atau kode sudah terpakai.']);
         }
 
         return redirect()->route('admin.login')
