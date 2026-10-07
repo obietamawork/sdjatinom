@@ -37,6 +37,17 @@ class PpdbAdminTest extends TestCase
         $this->get(route('admin.ppdb.applicants.print', $applicant))->assertRedirect(route('admin.login'));
     }
 
+    public function test_admin_can_open_applicant_detail_page(): void
+    {
+        $applicant = PpdbApplicant::factory()->create();
+        $applicant->documents()->create($this->documentData('kk.pdf'));
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.ppdb.applicants.show', $applicant))
+            ->assertOk()
+            ->assertSee($applicant->full_name);
+    }
+
     public function test_admin_can_create_period_and_only_one_period_remains_active(): void
     {
         $old = PpdbPeriod::factory()->create(['is_active' => true]);

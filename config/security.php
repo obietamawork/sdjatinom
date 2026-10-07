@@ -11,7 +11,7 @@ return [
         "form-action 'self'",
         "frame-ancestors 'none'",
         'frame-src https://www.youtube-nocookie.com',
-        "img-src 'self' data:",
+        "img-src 'self' data: blob:",
         "object-src 'none'",
         "script-src 'self' 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline'",
