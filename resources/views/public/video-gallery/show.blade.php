@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $galleryVideo->title . ' — Galeri Video — ' . config('app.name'))
+@section('title', $galleryVideo->title . ' | Galeri Video')
 @section('meta_description', $galleryVideo->description ?? 'Video ' . $galleryVideo->title)
 
 @section('content')
@@ -18,13 +18,13 @@
 
             {{-- Click-to-load video player --}}
             <div class="position-relative mb-4"
-                 style="padding-top: 56.25%; background: #1a1a2e; border-radius: 12px; overflow: hidden;"
+                 style="padding-top: 56.25%; background: var(--color-ink); border: 1px solid var(--color-rule-strong); overflow: hidden;"
                  data-youtube-id="{{ $galleryVideo->youtube_id }}"
                  data-youtube-privacy-url="https://www.youtube-nocookie.com/embed/{{ $galleryVideo->youtube_id }}"
                  data-click-to-load>
                 {{-- Placeholder --}}
                 <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center"
-                     style="background: linear-gradient(135deg, #2b2133 0%, #1a1a2e 100%);">
+                     style="background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-ink) 100%);">
                     <button type="button"
                             class="btn btn-lg p-0 border-0"
                             data-play-button

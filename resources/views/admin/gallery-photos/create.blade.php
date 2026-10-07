@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Tambah Foto — Admin')
+@section('title', 'Tambah Foto')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">

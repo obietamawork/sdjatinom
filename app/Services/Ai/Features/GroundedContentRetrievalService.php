@@ -10,6 +10,7 @@ use App\Models\Download;
 use App\Models\Facility;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\PpdbPeriod;
 use App\Models\SiteSetting;
 use App\Models\StaffMember;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,9 +35,10 @@ class GroundedContentRetrievalService
             return [];
         }
 
-        $sources = collect();
+        $sources = $this->navigationSources($normalized);
 
         $sources = $sources
+            ->merge($this->ppdbPeriod($normalized))
             ->merge($this->siteSettings($terms))
             ->merge($this->pages($terms))
             ->merge($this->posts($terms))
@@ -56,6 +58,242 @@ class GroundedContentRetrievalService
             ->take($limit)
             ->values()
             ->all();
+    }
+
+    /**
+     * Resolve common public information intents before searching content.
+     *
+     * Navigation sources are authoritative even when the related CMS module
+     * has no records yet, so the chatbot can still guide visitors to the
+     * correct page instead of claiming that the information is unavailable.
+     */
+    public function navigationIntent(string $query): ?string
+    {
+        $normalized = Str::lower(Str::squish($query));
+
+        $intents = [
+            'staff' => ['guru', 'staf', 'tenaga pendidik', 'pengajar'],
+            'ppdb' => ['ppdb', 'penerimaan peserta didik', 'pendaftaran', 'mendaftar', 'daftar siswa', 'daftar sekolah', 'daftar anak', 'murid baru'],
+            'complaint' => ['pengaduan', 'kritik', 'saran', 'keluhan', 'laporan', 'melapor', 'mengadu', 'aduan', 'komplain', 'aspirasi', 'masalah sekolah', 'masalah di sekolah'],
+            'news' => ['berita', 'artikel', 'kabar'],
+            'announcements' => ['pengumuman'],
+            'agenda' => ['agenda', 'jadwal kegiatan'],
+            'facilities' => ['fasilitas', 'sarana', 'prasarana'],
+            'achievements' => ['prestasi', 'penghargaan'],
+            'downloads' => ['unduhan', 'download', 'dokumen'],
+            'photo_gallery' => ['galeri foto', 'foto sekolah'],
+            'video_gallery' => ['galeri video', 'video sekolah'],
+            'contact' => ['kontak', 'alamat', 'telepon', 'nomor sekolah', 'email sekolah', 'hubungi'],
+            'greeting' => ['halo', 'hai', 'assalamualaikum', 'selamat pagi', 'selamat siang', 'selamat sore', 'selamat malam'],
+        ];
+
+        foreach ($intents as $intent => $keywords) {
+            if (Str::contains($normalized, $keywords)) {
+                return $intent;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve requests that should open a transactional public service instead
+     * of spending an AI call on ordinary navigation.
+     */
+    public function directServiceIntent(string $query): ?string
+    {
+        $normalized = Str::lower(Str::squish($query));
+        $intent = $this->navigationIntent($normalized);
+
+        if (! in_array($intent, ['ppdb', 'complaint'], true)) {
+            return null;
+        }
+
+        $exactRequests = match ($intent) {
+            'ppdb' => ['ppdb', 'pendaftaran', 'daftar ppdb', 'pendaftaran ppdb'],
+            'complaint' => ['pengaduan', 'keluhan', 'lapor', 'buat pengaduan'],
+        };
+
+        if (in_array($normalized, $exactRequests, true)) {
+            return $intent;
+        }
+
+        $actionPhrases = match ($intent) {
+            'ppdb' => [
+                'ingin mendaftar',
+                'ingin daftar',
+                'mau mendaftar',
+                'mau daftar',
+                'hendak mendaftar',
+                'melakukan pendaftaran',
+                'mulai pendaftaran',
+                'cara mendaftar',
+                'cara daftar',
+                'daftarkan anak',
+                'mendaftarkan anak',
+            ],
+            'complaint' => [
+                'ingin melapor',
+                'ingin melaporkan',
+                'mau melapor',
+                'mau melaporkan',
+                'hendak melapor',
+                'cara melapor',
+                'cara mengadu',
+                'ingin mengadu',
+                'mau mengadu',
+                'melaporkan masalah',
+                'laporkan masalah',
+                'masalah sekolah',
+                'masalah di sekolah',
+                'buat pengaduan',
+                'kirim pengaduan',
+            ],
+        };
+
+        return Str::contains($normalized, $actionPhrases) ? $intent : null;
+    }
+
+    /**
+     * @return Collection<int, AiSource>
+     */
+    private function navigationSources(string $query): Collection
+    {
+        $intent = $this->navigationIntent($query);
+
+        if ($intent === null) {
+            return collect();
+        }
+
+        $sources = [
+            'greeting' => [
+                'title' => 'SD Negeri 1 Jatinom',
+                'type' => 'Informasi sekolah',
+                'url' => route('contact.index'),
+                'excerpt' => 'Ini adalah layanan informasi resmi SD Negeri 1 Jatinom. Informasi kontak sekolah tersedia pada halaman Kontak.',
+            ],
+            'staff' => [
+                'title' => 'Guru dan Staf',
+                'type' => 'Direktori sekolah',
+                'url' => route('staff-members.index'),
+                'excerpt' => 'Daftar guru dan staf resmi SD Negeri 1 Jatinom dapat dilihat pada halaman Guru dan Staf.',
+            ],
+            'ppdb' => [
+                'title' => 'PPDB',
+                'type' => 'Layanan sekolah',
+                'url' => route('ppdb.index'),
+                'excerpt' => 'Halaman PPDB memuat informasi persyaratan, jadwal, alur pendaftaran, dan formulir resmi jika periode pendaftaran tersedia.',
+            ],
+            'complaint' => [
+                'title' => 'Kritik, Saran, dan Pengaduan',
+                'type' => 'Layanan sekolah',
+                'url' => route('complaints.index'),
+                'excerpt' => 'Halaman Kritik, Saran, dan Pengaduan memuat penjelasan privasi dan formulir resmi untuk mengirim laporan.',
+            ],
+            'news' => [
+                'title' => 'Berita',
+                'type' => 'Informasi sekolah',
+                'url' => route('posts.index'),
+                'excerpt' => 'Berita dan artikel resmi sekolah tersedia pada halaman Berita.',
+            ],
+            'announcements' => [
+                'title' => 'Pengumuman',
+                'type' => 'Informasi sekolah',
+                'url' => route('announcements.index'),
+                'excerpt' => 'Pengumuman resmi sekolah tersedia pada halaman Pengumuman.',
+            ],
+            'agenda' => [
+                'title' => 'Agenda',
+                'type' => 'Informasi sekolah',
+                'url' => route('agendas.index'),
+                'excerpt' => 'Agenda dan jadwal kegiatan resmi sekolah tersedia pada halaman Agenda.',
+            ],
+            'facilities' => [
+                'title' => 'Fasilitas',
+                'type' => 'Informasi sekolah',
+                'url' => route('facilities.index'),
+                'excerpt' => 'Informasi sarana dan prasarana sekolah tersedia pada halaman Fasilitas.',
+            ],
+            'achievements' => [
+                'title' => 'Prestasi',
+                'type' => 'Informasi sekolah',
+                'url' => route('achievements.index'),
+                'excerpt' => 'Prestasi resmi sekolah tersedia pada halaman Prestasi.',
+            ],
+            'downloads' => [
+                'title' => 'Unduhan',
+                'type' => 'Layanan sekolah',
+                'url' => route('downloads.index'),
+                'excerpt' => 'Dokumen dan berkas publik sekolah tersedia pada halaman Unduhan.',
+            ],
+            'photo_gallery' => [
+                'title' => 'Galeri Foto',
+                'type' => 'Media sekolah',
+                'url' => route('photo-gallery.index'),
+                'excerpt' => 'Dokumentasi foto kegiatan sekolah tersedia pada halaman Galeri Foto.',
+            ],
+            'video_gallery' => [
+                'title' => 'Galeri Video',
+                'type' => 'Media sekolah',
+                'url' => route('video-gallery.index'),
+                'excerpt' => 'Video resmi sekolah tersedia pada halaman Galeri Video.',
+            ],
+            'contact' => [
+                'title' => 'Kontak SD Negeri 1 Jatinom',
+                'type' => 'Informasi sekolah',
+                'url' => route('contact.index'),
+                'excerpt' => 'Alamat, telepon, email, jam layanan, dan tautan resmi sekolah tersedia pada halaman Kontak.',
+            ],
+        ];
+
+        $source = $sources[$intent];
+
+        return collect([new AiSource(
+            title: $source['title'],
+            type: $source['type'],
+            url: $source['url'],
+            excerpt: $source['excerpt'],
+            score: 50,
+        )]);
+    }
+
+    public function primaryNavigationSource(string $query): ?AiSource
+    {
+        return $this->navigationSources($query)->first();
+    }
+
+    /**
+     * @return Collection<int, AiSource>
+     */
+    private function ppdbPeriod(string $query): Collection
+    {
+        if ($this->navigationIntent($query) !== 'ppdb') {
+            return collect();
+        }
+
+        $period = PpdbPeriod::query()->active()->latest('starts_at')->first();
+        if ($period === null) {
+            return collect();
+        }
+
+        $content = collect([
+            "Periode: {$period->name}",
+            "Tahun ajaran: {$period->school_year}",
+            "Status: {$period->timingLabel()}",
+            'Mulai: '.$period->starts_at->format('d-m-Y H:i'),
+            'Selesai: '.$period->ends_at->format('d-m-Y H:i'),
+            $period->quota ? "Kuota: {$period->quota}" : null,
+            $period->description ? 'Keterangan: '.Str::squish(strip_tags($period->description)) : null,
+            'Persyaratan: '.Str::squish(strip_tags($period->requirements)),
+        ])->filter()->implode("\n");
+
+        return collect([new AiSource(
+            title: $period->name,
+            type: 'Periode PPDB',
+            url: route('ppdb.index'),
+            excerpt: Str::limit($content, 1800, ''),
+            score: 70,
+        )]);
     }
 
     /**

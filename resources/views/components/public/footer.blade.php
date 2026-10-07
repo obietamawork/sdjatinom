@@ -15,7 +15,10 @@
         <div class="row g-4">
             {{-- School Info --}}
             <div class="col-md-4">
-                <h5>{{ $footerSettings->school_name ?? 'SD Negeri 1 Jatinom' }}</h5>
+                <div class="site-footer__identity">
+                    <x-brand-logo alt="" class="site-footer__logo" />
+                    <h5>{{ $footerSettings->school_name ?? 'SD Negeri 1 Jatinom' }}</h5>
+                </div>
                 @if ($footerSettings->tagline)
                     <p class="mb-2 small">{{ $footerSettings->tagline }}</p>
                 @endif
@@ -42,6 +45,7 @@
                     <li><a href="{{ route('video-gallery.index') }}">Galeri Video</a></li>
                     <li><a href="{{ route('search.index') }}">Pencarian</a></li>
                     <li><a href="{{ route('contact.index') }}">Kontak</a></li>
+                    <li><a href="{{ route('privacy.index') }}">Kebijakan Privasi</a></li>
                 </ul>
             </div>
 

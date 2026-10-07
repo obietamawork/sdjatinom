@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Prestasi — Admin')
+@section('title', 'Prestasi')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -178,17 +178,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.achievements.destroy', $achievement) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus prestasi «{{ $achievement->title }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus prestasi">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus prestasi"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-achievement-{{ $achievement->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -212,4 +208,13 @@
             @endif
         </div>
     </div>
+
+    @foreach ($achievements as $achievement)
+        <x-admin.delete-modal
+            id="achievement-{{ $achievement->id }}"
+            :route="route('admin.achievements.destroy', $achievement)"
+            label="{{ $achievement->title }}"
+            noun="prestasi"
+        />
+    @endforeach
 @endsection

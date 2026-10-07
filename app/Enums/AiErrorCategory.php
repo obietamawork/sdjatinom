@@ -17,15 +17,15 @@ enum AiErrorCategory: string
     public function label(): string
     {
         return match ($this) {
-            self::Configuration => 'Configuration Error',
-            self::Timeout => 'Timeout',
-            self::Connection => 'Connection Error',
-            self::RateLimited => 'Rate Limited',
-            self::ProviderError => 'Provider Error',
-            self::InvalidResponse => 'Invalid Response',
-            self::StructuredValidationFailed => 'Validation Failed',
-            self::Disabled => 'Feature Disabled',
-            self::Unknown => 'Unknown Error',
+            self::Configuration => 'Kesalahan Konfigurasi',
+            self::Timeout => 'Waktu Habis',
+            self::Connection => 'Gangguan Koneksi',
+            self::RateLimited => 'Batas Penggunaan Tercapai',
+            self::ProviderError => 'Gangguan Penyedia AI',
+            self::InvalidResponse => 'Respons Tidak Valid',
+            self::StructuredValidationFailed => 'Validasi Respons Gagal',
+            self::Disabled => 'Fitur Dinonaktifkan',
+            self::Unknown => 'Kesalahan Tidak Dikenal',
         };
     }
 

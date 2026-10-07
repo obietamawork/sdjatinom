@@ -37,9 +37,9 @@ return [
     |
     */
 
-    'default_model' => env('OPENROUTER_MODEL', 'deepseek/deepseek-v4-flash'),
+    'default_model' => env('OPENROUTER_MODEL', 'nvidia/nemotron-3-ultra-550b-a55b:free'),
 
-    'fallback_model' => env('OPENROUTER_FALLBACK_MODEL', 'qwen/qwen3.6-flash'),
+    'fallback_model' => env('OPENROUTER_FALLBACK_MODEL', 'deepseek/deepseek-v4-flash'),
 
     /*
     |--------------------------------------------------------------------------
@@ -55,6 +55,8 @@ return [
         'school_chatbot' => env('AI_MODEL_CHATBOT', ''),
         'content_assistant' => env('AI_MODEL_CONTENT', ''),
         'ai_search' => env('AI_MODEL_SEARCH', ''),
+        'ppdb_chatbot_foundation' => env('AI_MODEL_PPDB', ''),
+        'complaint_chatbot_foundation' => env('AI_MODEL_COMPLAINT', ''),
     ],
 
     /*
@@ -162,6 +164,14 @@ return [
             'max_attempts' => 15,
             'decay_minutes' => 1,
         ],
+        'ppdb_chatbot_foundation' => [
+            'max_attempts' => 10,
+            'decay_minutes' => 1,
+        ],
+        'complaint_chatbot_foundation' => [
+            'max_attempts' => 10,
+            'decay_minutes' => 1,
+        ],
     ],
 
     /*
@@ -179,6 +189,16 @@ return [
         'open_public_page',
         'suggest_search_query',
         'ask_clarifying_question',
+        'ppdb_view_requirements',
+        'ppdb_view_schedule',
+        'ppdb_explain_process',
+        'ppdb_open_form',
+        'ppdb_check_documents',
+        'contact_school',
+        'complaint_choose_anonymous',
+        'complaint_include_contact',
+        'complaint_explain_process',
+        'complaint_open_form',
     ],
 
     /*
@@ -197,6 +217,13 @@ return [
         'grounded_retrieval' => env('AI_FEATURE_GROUNDED_RETRIEVAL', false),
         'source_links' => env('AI_FEATURE_SOURCE_LINKS', false),
         'evaluation_logging' => env('AI_FEATURE_EVALUATION_LOGGING', false),
+        'ppdb_chatbot_foundation' => env('AI_FEATURE_PPDB_CHATBOT', false),
+        'complaint_chatbot_foundation' => env('AI_FEATURE_COMPLAINT_CHATBOT', false),
+    ],
+
+    'chatbot_foundations' => [
+        'max_message_characters' => 500,
+        'max_session_turns' => 8,
     ],
 
     /*

@@ -6,21 +6,20 @@
 
 @section('content')
     {{-- ============================================
-        1. Premium Hero Carousel
+        1. Hero — editorial split, auto carousel
     ============================================ --}}
     @php
         $slideCount = count($heroSlides);
     @endphp
-    <section class="hero-section" style="margin-top: calc(var(--navbar-height) * -1);"
+    <section class="hero-section"
              aria-label="Hero utama"
              @if ($slideCount > 1)
              role="region"
              aria-roledescription="carousel"
-             aria-label="Carousel beranda sekolah"
              @endif>
-        <div class="container position-relative">
+        <div class="container">
             @if ($slideCount > 1)
-                {{-- Carousel mode --}}
+                {{-- Carousel mode: each slide is its own editorial split (text + photo change together) --}}
                 <div class="hero-carousel"
                      data-carousel-interval="{{ config('media.hero_carousel.autoplay_interval_ms', 6500) }}">
                     <div class="hero-carousel__track">
@@ -31,20 +30,11 @@
                                  aria-roledescription="slide"
                                  aria-label="{{ __('Slide') }} {{ $index + 1 }} {{ __('dari') }} {{ $slideCount }}"
                                  @if (!$loop->first) inert @endif>
-                                <x-public.responsive-image
-                                    :photo="$slide"
-                                    context="hero"
-                                    :alt="$slide->alt_text ?? 'Foto SD Negeri 1 Jatinom'"
-                                    class="hero-carousel__image"
-                                    :loading="$index === 0 ? 'eager' : 'lazy'"
-                                    :fetchPriority="$index === 0 ? 'high' : 'low'"
-                                />
-                                <div class="hero-carousel__overlay" aria-hidden="true"></div>
-                                <div class="hero-carousel__content">
-                                    <div class="hero-eyebrow">
+                                <div class="hero-editorial__content">
+                                    <span class="hero-eyebrow">
                                         <i class="fas fa-graduation-cap" aria-hidden="true"></i>
                                         Website Resmi
-                                    </div>
+                                    </span>
                                     <h1 class="hero-title">{{ $schoolName }}</h1>
                                     @if ($slide->title ?? false)
                                         <p class="hero-description">{{ $slide->title }}</p>
@@ -52,7 +42,7 @@
                                         <p class="hero-description">{{ $tagline }}</p>
                                     @endif
                                     <p class="hero-description d-none d-md-block">{{ $slide->subtitle ?? $heroDescription }}</p>
-                                    <div class="hero-carousel__cta">
+                                    <div class="hero-cta">
                                         @if (($slide->button_label ?? false) && ($slide->button_url ?? false))
                                             <a href="{{ $slide->button_url }}" class="btn-hero-primary">
                                                 <i class="fas fa-arrow-right me-1" aria-hidden="true"></i>
@@ -70,12 +60,25 @@
                                         </a>
                                     </div>
                                 </div>
+                                <div class="hero-editorial__visual">
+                                    <div class="hero-frame">
+                                        <span class="hero-frame__tag">Foto Kegiatan &middot; {{ sprintf('%02d', $index + 1) }}/{{ sprintf('%02d', $slideCount) }}</span>
+                                        <x-public.responsive-image
+                                            :photo="$slide"
+                                            context="hero"
+                                            :alt="$slide->alt_text ?? 'Foto SD Negeri 1 Jatinom'"
+                                            class="hero-frame__image"
+                                            :loading="$index === 0 ? 'eager' : 'lazy'"
+                                            :fetchPriority="$index === 0 ? 'high' : 'low'"
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         @endforeach
                     </div>
 
                     {{-- Controls --}}
-                    <div class="hero-carousel__controls" role="toolbar" aria-label="Kontrol carousel">
+                    <div class="hero-carousel-controls" role="toolbar" aria-label="Kontrol carousel">
                         <button class="hero-carousel__btn hero-carousel__btn--prev" aria-label="Slide sebelumnya" type="button">
                             <i class="fas fa-chevron-left" aria-hidden="true"></i>
                         </button>
@@ -98,21 +101,12 @@
             @elseif ($slideCount === 1)
                 {{-- Single photo -- static hero --}}
                 @php $slide = (object) $heroSlides[0]; @endphp
-                <div class="hero-static">
-                    <x-public.responsive-image
-                        :photo="$slide"
-                        context="hero"
-                        :alt="$slide->alt_text ?? 'Foto SD Negeri 1 Jatinom'"
-                        class="hero-static__image"
-                        loading="eager"
-                        fetchPriority="high"
-                    />
-                    <div class="hero-carousel__overlay" aria-hidden="true"></div>
-                    <div class="hero-carousel__content">
-                        <div class="hero-eyebrow">
+                <div class="hero-static hero-editorial">
+                    <div class="hero-editorial__content">
+                        <span class="hero-eyebrow">
                             <i class="fas fa-graduation-cap" aria-hidden="true"></i>
                             Website Resmi
-                        </div>
+                        </span>
                         <h1 class="hero-title">{{ $schoolName }}</h1>
                         @if ($slide->title ?? false)
                             <p class="hero-description">{{ $slide->title }}</p>
@@ -120,7 +114,7 @@
                             <p class="hero-description">{{ $tagline }}</p>
                         @endif
                         <p class="hero-description d-none d-md-block">{{ $slide->subtitle ?? $heroDescription }}</p>
-                        <div class="hero-carousel__cta">
+                        <div class="hero-cta">
                             @if (($slide->button_label ?? false) && ($slide->button_url ?? false))
                                 <a href="{{ $slide->button_url }}" class="btn-hero-primary">
                                     <i class="fas fa-arrow-right me-1" aria-hidden="true"></i>
@@ -138,6 +132,19 @@
                             </a>
                         </div>
                     </div>
+                    <div class="hero-editorial__visual">
+                        <div class="hero-frame">
+                            <span class="hero-frame__tag">Foto Sekolah</span>
+                            <x-public.responsive-image
+                                :photo="$slide"
+                                context="hero"
+                                :alt="$slide->alt_text ?? 'Foto SD Negeri 1 Jatinom'"
+                                class="hero-frame__image"
+                                loading="eager"
+                                fetchPriority="high"
+                            />
+                        </div>
+                    </div>
                 </div>
             @else
                 {{-- No photos yet: automatic editorial carousel until real school photos are published --}}
@@ -148,8 +155,7 @@
                             'title' => $schoolName,
                             'description' => $heroDescription,
                             'icon' => 'fa-school',
-                            'label' => 'Informasi resmi',
-                            'strong' => 'Berita, agenda, pengumuman',
+                            'label' => 'Profil sekolah',
                             'primaryUrl' => route('announcements.index'),
                             'primaryLabel' => 'Pengumuman',
                             'primaryIcon' => 'fa-bullhorn',
@@ -163,7 +169,6 @@
                             'description' => 'Akses direktori guru, staf, fasilitas, prestasi, dan dokumen publik sekolah dalam satu tempat.',
                             'icon' => 'fa-users-line',
                             'label' => 'Direktori publik',
-                            'strong' => 'Guru, fasilitas, prestasi',
                             'primaryUrl' => route('staff-members.index'),
                             'primaryLabel' => 'Guru & Staf',
                             'primaryIcon' => 'fa-users',
@@ -177,7 +182,6 @@
                             'description' => 'Gunakan pencarian dan asisten sekolah untuk menemukan informasi resmi dari konten website.',
                             'icon' => 'fa-magnifying-glass-chart',
                             'label' => 'Pencarian & AI',
-                            'strong' => 'Tetap aman dengan sumber resmi',
                             'primaryUrl' => route('search.index'),
                             'primaryLabel' => 'Mulai Cari',
                             'primaryIcon' => 'fa-search',
@@ -187,26 +191,26 @@
                         ],
                     ];
                 @endphp
-                <div class="hero-carousel hero-carousel--fallback"
+                <div class="hero-carousel"
                      data-carousel-interval="{{ config('media.hero_carousel.autoplay_interval_ms', 6500) }}"
                      role="region"
                      aria-roledescription="carousel"
                      aria-label="Sorotan informasi sekolah">
                     <div class="hero-carousel__track">
                         @foreach ($fallbackSlides as $index => $slide)
-                            <div class="hero-carousel__slide hero-fallback-slide {{ $index === 0 ? 'active' : '' }}"
+                            <div class="hero-carousel__slide {{ $index === 0 ? 'active' : '' }}"
                                  role="group"
                                  aria-roledescription="slide"
                                  aria-label="Slide {{ $index + 1 }} dari {{ count($fallbackSlides) }}"
                                  @if (!$loop->first) inert @endif>
-                                <div class="hero-carousel__content">
-                                    <div class="hero-eyebrow">
+                                <div class="hero-editorial__content">
+                                    <span class="hero-eyebrow">
                                         <i class="fas fa-graduation-cap" aria-hidden="true"></i>
                                         {{ $slide['eyebrow'] }}
-                                    </div>
+                                    </span>
                                     <h1 class="hero-title">{{ $slide['title'] }}</h1>
                                     <p class="hero-description">{{ $slide['description'] }}</p>
-                                    <div class="hero-carousel__cta">
+                                    <div class="hero-cta">
                                         <a href="{{ $slide['primaryUrl'] }}" class="btn-hero-primary">
                                             <i class="fas {{ $slide['primaryIcon'] }} me-1" aria-hidden="true"></i>
                                             {{ $slide['primaryLabel'] }}
@@ -217,30 +221,19 @@
                                         </a>
                                     </div>
                                 </div>
-                                <div class="hero-editorial-visual" aria-hidden="true">
-                                    <div class="hero-editorial-visual__beam"></div>
-                                    <div class="hero-editorial-visual__photo">
-                                        <i class="fas {{ $slide['icon'] }}"></i>
-                                    </div>
-                                    <div class="hero-editorial-visual__card hero-editorial-visual__card--top">
-                                        <span>{{ $slide['label'] }}</span>
-                                        <strong>{{ $slide['strong'] }}</strong>
-                                    </div>
-                                    <div class="hero-editorial-visual__card hero-editorial-visual__card--bottom">
-                                        <span>Layanan sekolah</span>
-                                        <strong>Publik, ringan, dan mudah diakses</strong>
-                                    </div>
-                                    <div class="hero-editorial-visual__meta">
-                                        <span>SD</span>
-                                        <span>Jatinom</span>
-                                        <span>Wonogiri</span>
+                                <div class="hero-editorial__visual">
+                                    <div class="hero-frame">
+                                        <span class="hero-frame__tag">{{ $slide['label'] }}</span>
+                                        <div class="hero-illustration" aria-hidden="true">
+                                            <i class="fas {{ $slide['icon'] }}"></i>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         @endforeach
                     </div>
 
-                    <div class="hero-carousel__controls" role="toolbar" aria-label="Kontrol carousel">
+                    <div class="hero-carousel-controls" role="toolbar" aria-label="Kontrol carousel">
                         <button class="hero-carousel__btn hero-carousel__btn--prev" aria-label="Slide sebelumnya" type="button">
                             <i class="fas fa-chevron-left" aria-hidden="true"></i>
                         </button>
@@ -274,90 +267,66 @@
                 subtitle="Temukan informasi sekolah dengan mudah"
             />
 
-            <div class="quick-links quick-links--rich">
+            <div class="quick-links">
                 @if ($hasProfilePage)
                 <a href="{{ route('pages.show', ['page' => 'profil-sekolah']) }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-school quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Profil</span>
                     <span class="quick-link__label">Profil Sekolah</span>
                     <span class="quick-link__description">Identitas dan sejarah sekolah</span>
                 </a>
                 @endif
                 <a href="{{ route('posts.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-newspaper quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Informasi</span>
                     <span class="quick-link__label">Berita</span>
                     <span class="quick-link__description">Kegiatan dan kabar terbaru</span>
                 </a>
                 <a href="{{ route('announcements.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-bullhorn quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Resmi</span>
                     <span class="quick-link__label">Pengumuman</span>
                     <span class="quick-link__description">Informasi resmi untuk warga sekolah</span>
                 </a>
                 <a href="{{ route('agendas.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-calendar-alt quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Jadwal</span>
                     <span class="quick-link__label">Agenda</span>
                     <span class="quick-link__description">Jadwal kegiatan sekolah</span>
                 </a>
                 <a href="{{ route('staff-members.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-users quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Direktori</span>
                     <span class="quick-link__label">Guru &amp; Staf</span>
                     <span class="quick-link__description">Direktori pendidik dan tenaga kependidikan</span>
                 </a>
                 <a href="{{ route('facilities.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-building quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Direktori</span>
                     <span class="quick-link__label">Fasilitas</span>
                     <span class="quick-link__description">Sarana dan prasarana sekolah</span>
                 </a>
                 <a href="{{ route('achievements.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-trophy quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Direktori</span>
                     <span class="quick-link__label">Prestasi</span>
                     <span class="quick-link__description">Capaian siswa dan sekolah</span>
                 </a>
                 <a href="{{ route('downloads.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-download quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Dokumen</span>
                     <span class="quick-link__label">Unduhan</span>
                     <span class="quick-link__description">Dokumen publik sekolah</span>
                 </a>
                 <a href="{{ route('photo-gallery.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-images quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Galeri</span>
                     <span class="quick-link__label">Galeri Foto</span>
                     <span class="quick-link__description">Dokumentasi kegiatan sekolah</span>
                 </a>
                 <a href="{{ route('video-gallery.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-video quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Galeri</span>
                     <span class="quick-link__label">Galeri Video</span>
                     <span class="quick-link__description">Video resmi dari YouTube</span>
                 </a>
                 <a href="{{ route('search.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-search quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Cari</span>
                     <span class="quick-link__label">Pencarian</span>
                     <span class="quick-link__description">Cari informasi lintas halaman</span>
                 </a>
                 <a href="{{ route('contact.index') }}" class="quick-link">
-                    <span class="quick-link__icon-wrapper">
-                        <i class="fas fa-envelope quick-link__icon" aria-hidden="true"></i>
-                    </span>
+                    <span class="quick-link__tag">Kontak</span>
                     <span class="quick-link__label">Kontak</span>
                     <span class="quick-link__description">Alamat dan kanal resmi</span>
                 </a>
@@ -559,7 +528,7 @@
                                 class="feature-split__image"
                             />
                         @else
-                            <div class="feature-split__image" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); border-radius: var(--radius-feature); min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                            <div class="feature-split__image" style="background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary) 100%); min-height: 300px; display: flex; align-items: center; justify-content: center;">
                                 <i class="fas fa-school" style="font-size: 4rem; color: rgba(255,255,255,.3);" aria-hidden="true"></i>
                             </div>
                         @endif
@@ -591,7 +560,7 @@
                             <div class="public-card h-100">
                                 <div class="public-card__body">
                                     <div class="d-flex align-items-center gap-2 mb-3">
-                                        <span class="d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: var(--radius-control); background: rgba(199,146,62,.1); flex-shrink: 0;">
+                                        <span class="d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: var(--color-surface-soft); border: 1px solid var(--color-border); flex-shrink: 0;">
                                             <i class="fas fa-trophy" style="color: var(--color-accent); font-size: 1.2rem;" aria-hidden="true"></i>
                                         </span>
                                         <h3 class="mb-0" style="font-size: 1.15rem; font-weight: 600;">Prestasi Terbaru</h3>
@@ -623,7 +592,7 @@
                             <div class="public-card h-100">
                                 <div class="public-card__body">
                                     <div class="d-flex align-items-center gap-2 mb-3">
-                                        <span class="d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: var(--radius-control); background: rgba(180,83,60,.08); flex-shrink: 0;">
+                                        <span class="d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: var(--color-surface-soft); border: 1px solid var(--color-border); flex-shrink: 0;">
                                             <i class="fas fa-building" style="color: var(--color-primary); font-size: 1.2rem;" aria-hidden="true"></i>
                                         </span>
                                         <h3 class="mb-0" style="font-size: 1.15rem; font-weight: 600;">Fasilitas Unggulan</h3>

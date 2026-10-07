@@ -15,7 +15,7 @@ Implemented:
 - Database search fallback.
 - Thesis evaluation logging through `ai_usage_logs`.
 
-Phase 9 PPDB and complaint chatbot foundations are still deferred until the standard PPDB and complaint workflows are complete.
+Phase 9 foundations and the guided PPDB/complaint entry slices are complete.
 
 ## Public Chatbot
 
@@ -27,6 +27,7 @@ Service flow:
 
 ```text
 Question
+-> Direct PPDB/complaint intents select a whitelisted backend tool
 -> GroundedContentRetrievalService searches published official content
 -> SchoolChatbotService sends small context to AiManager
 -> AiManager validates structured JSON and allowed actions
@@ -34,6 +35,14 @@ Question
 ```
 
 The chatbot never reads private documents, never decides PPDB status, and never changes complaint status.
+
+The panel contains three conversation modes: school information, PPDB
+registration, and complaint submission. The menu buttons do not navigate away.
+They invoke only server-rendered endpoints and whitelisted actions. Natural
+service requests select the same tools without spending AI credits. The PPDB
+tool validates text fields, stores documents privately, records consent, and
+submits through the normal PPDB action. The complaint tool creates a ticket only
+after the visitor reviews and explicitly confirms the report.
 
 If no official source is found, the provider is not called and the response is:
 
@@ -74,21 +83,20 @@ Route: `POST /admin/ai/content-assistant`
 
 Controller: `App\Http\Controllers\Admin\AiContentAssistantController`
 
-The admin assistant is available in the Page and Post forms when `AI_FEATURE_CONTENT_ASSISTANT=true`.
+The admin assistant is available in the CMS content forms when `AI_FEATURE_CONTENT_ASSISTANT=true`.
+Its model can be selected independently with `AI_MODEL_CONTENT`; the local
+configuration uses `nvidia/nemotron-3-ultra-550b-a55b:free`.
 
 Supported actions:
 
-- Correct spelling.
-- Improve grammar.
-- Make formal.
-- Simplify.
-- Summarize.
-- Expand.
-- Suggest titles.
-- Create meta description.
-- Flag ambiguous facts.
-- Flag possible personal data.
-- Suggest alt text.
+- `improve`: spelling, grammar, formality, and clarity in one suggestion.
+- `suggest_titles`: three title alternatives.
+- `meta_description`: one search description (maximum 155 characters).
+- `suggest_alt_text`: one contextual alt-text suggestion; it never guesses image contents.
+
+Every response can include warnings for ambiguous facts or possible personal
+data. The admin compares the original and suggestion, then explicitly edits,
+accepts, or rejects it; nothing is saved or published automatically.
 
 The UI displays the original text and suggested text side by side. Suggestions are not automatically saved or published.
 
@@ -123,3 +131,14 @@ Coverage:
 - AI search database fallback when provider fails.
 - Admin content assistant authentication.
 - Admin content assistant original-versus-suggestion response.
+- Feature-specific model forwarding and structured-validation logging.
+
+The live OpenRouter audit on 31 August 2026 used the configured free NVIDIA
+model for all four actions. Three actions succeeded on the first pass and the
+alt-text action succeeded on a retry; malformed or unsupported model output is
+rejected safely and logged as an error.
+
+The configured fallback is `deepseek/deepseek-v4-flash`, which is a paid model
+according to its current OpenRouter pricing metadata. Set
+`OPENROUTER_FALLBACK_MODEL=` when strict zero-cost operation is required; the
+application will then use its non-AI fallback for transient provider failures.

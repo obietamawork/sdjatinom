@@ -8,7 +8,6 @@ use App\Models\Announcement;
 use App\Models\Facility;
 use App\Models\GalleryAlbum;
 use App\Models\Post;
-use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\App;
 
@@ -82,13 +81,6 @@ class DemoClearPublicVisuals extends Command
             $counts['gallery_album'] = 1;
         }
 
-        // Delete demo admin
-        $demoAdmin = User::where('email', 'admin@demo.test')->first();
-        if ($demoAdmin) {
-            $demoAdmin->delete();
-            $counts['user'] = 1;
-        }
-
         $this->table(
             ['Item', 'Deleted'],
             [
@@ -98,7 +90,6 @@ class DemoClearPublicVisuals extends Command
                 ['Facilities', $counts['facilities'] ?? 0],
                 ['Achievements', $counts['achievements'] ?? 0],
                 ['Gallery Album', $counts['gallery_album'] ?? 0],
-                ['Demo User', $counts['user'] ?? 0],
             ]
         );
 

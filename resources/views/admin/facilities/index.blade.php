@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Fasilitas — Admin')
+@section('title', 'Fasilitas')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -141,17 +141,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.facilities.destroy', $facility) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus fasilitas «{{ $facility->name }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus fasilitas">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus fasilitas"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-facility-{{ $facility->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -175,4 +171,13 @@
             @endif
         </div>
     </div>
+
+    @foreach ($facilities as $facility)
+        <x-admin.delete-modal
+            id="facility-{{ $facility->id }}"
+            :route="route('admin.facilities.destroy', $facility)"
+            label="{{ $facility->name }}"
+            noun="fasilitas"
+        />
+    @endforeach
 @endsection

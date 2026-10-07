@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Unduhan — Admin')
+@section('title', 'Unduhan')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -121,17 +121,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.downloads.destroy', $download) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus unduhan «{{ $download->title }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus unduhan">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus unduhan"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-download-{{ $download->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -155,4 +151,14 @@
             @endif
         </div>
     </div>
+
+    @foreach ($downloads as $download)
+        <x-admin.delete-modal
+            id="download-{{ $download->id }}"
+            :route="route('admin.downloads.destroy', $download)"
+            label="{{ $download->title }}"
+            noun="unduhan"
+            note="File dokumen juga akan dihapus dari penyimpanan."
+        />
+    @endforeach
 @endsection

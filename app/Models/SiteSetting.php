@@ -22,6 +22,7 @@ class SiteSetting extends Model
         'email',
         'office_hours',
         'maps_url',
+        'maps_embed_url',
         'facebook_url',
         'instagram_url',
         'youtube_url',

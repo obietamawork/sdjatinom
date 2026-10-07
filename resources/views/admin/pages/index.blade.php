@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Halaman — Admin')
+@section('title', 'Halaman')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -88,17 +88,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.pages.destroy', $page) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus halaman «{{ $page->title }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus halaman">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus halaman"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-page-{{ $page->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -135,4 +131,13 @@
             @endif
         </div>
     </div>
+
+    @foreach ($pages as $page)
+        <x-admin.delete-modal
+            id="page-{{ $page->id }}"
+            :route="route('admin.pages.destroy', $page)"
+            label="{{ $page->title }}"
+            noun="halaman"
+        />
+    @endforeach
 @endsection

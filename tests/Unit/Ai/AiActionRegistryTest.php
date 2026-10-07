@@ -137,4 +137,14 @@ class AiActionRegistryTest extends TestCase
         $result = $this->registry->validateActionList($actions);
         $this->assertTrue($result['valid']);
     }
+
+    public function test_non_array_action_items_rejected_without_crashing(): void
+    {
+        $result = $this->registry->validateActionList([
+            'Periksa kembali tanggal kegiatan.',
+        ]);
+
+        $this->assertFalse($result['valid']);
+        $this->assertStringContainsString('must be an object', $result['error'] ?? '');
+    }
 }

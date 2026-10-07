@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -12,12 +11,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->environment(['local', 'testing'])) {
-            User::factory()->create([
-                'name' => 'Admin Development',
-                'email' => 'admin@example.com',
-                'is_active' => true,
-            ]);
-        }
+        // Admin accounts are intentionally never seeded. Create one explicitly
+        // with `php artisan admin:create` so no shared default credentials exist.
     }
 }

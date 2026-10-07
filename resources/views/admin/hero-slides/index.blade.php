@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Carousel Beranda - Admin')
+@section('title', 'Carousel Beranda')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -86,12 +86,14 @@
                                     <td class="text-end pe-3">
                                         <a href="{{ route('admin.hero-slides.edit', $slide) }}"
                                            class="btn btn-sm btn-outline-primary me-1"
-                                           title="Edit">
+                                           title="Edit"
+                                           aria-label="Edit {{ $slide->title }}">
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                         </a>
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-danger"
                                                 title="Hapus"
+                                                aria-label="Hapus {{ $slide->title }}"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#deleteModal-{{ $slide->id }}">
                                             <i class="fas fa-trash" aria-hidden="true"></i>
@@ -124,28 +126,12 @@
     @endif
 
     @foreach ($slides as $slide)
-        <div class="modal fade" id="deleteModal-{{ $slide->id }}" tabindex="-1"
-             aria-labelledby="deleteModalLabel-{{ $slide->id }}" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="deleteModalLabel-{{ $slide->id }}">Konfirmasi Hapus</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Apakah Anda yakin ingin menghapus slide <strong>{{ $slide->title }}</strong>?</p>
-                        <p class="text-muted small mb-0">File gambar slide juga akan dihapus dari penyimpanan.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <form method="POST" action="{{ route('admin.hero-slides.destroy', $slide) }}" class="d-inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Hapus</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-admin.delete-modal
+            id="{{ $slide->id }}"
+            :route="route('admin.hero-slides.destroy', $slide)"
+            label="{{ $slide->title }}"
+            noun="slide"
+            note="File gambar slide juga akan dihapus dari penyimpanan."
+        />
     @endforeach
 @endsection

@@ -77,6 +77,8 @@
     @enderror
 </div>
 
+<x-admin.content-assistant-panel target="description" titleTarget="title" altTarget="image_alt_text" />
+
 {{-- Location --}}
 <div class="mb-3">
     <label for="location" class="form-label fw-medium">Lokasi</label>

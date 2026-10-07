@@ -4,15 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name', 'SD Negeri 1 Jatinom')) — Admin</title>
+    <title>@yield('title', 'Dasbor') | Admin</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
 <body class="admin-shell">
     {{-- Top header bar --}}
     <header class="admin-topbar">
-        <span class="fw-bold">{{ app(\App\Services\Settings\SiteSettingService::class)->schoolName() }}</span>
+        <x-brand-logo alt="" class="admin-topbar__logo" />
+        <span class="admin-topbar__brand">{{ app(\App\Services\Settings\SiteSettingService::class)->schoolName() }}</span>
         <small>Panel Admin</small>
+        <span class="admin-topbar__spacer"></span>
+        <a href="{{ route('home') }}" class="admin-topbar__view-site">
+            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            <span>Lihat Situs</span>
+        </a>
+        <form method="POST" action="{{ route('admin.logout') }}" class="admin-topbar__logout-form">
+            @csrf
+            <button type="submit" class="admin-topbar__logout">
+                <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                Keluar
+            </button>
+        </form>
     </header>
 
     <div class="admin-layout">
@@ -110,6 +124,41 @@
                            class="nav-link @if (request()->routeIs('admin.gallery-videos.*')) fw-bold text-primary @else text-dark @endif">
                             <i class="fas fa-video me-2" aria-hidden="true" style="width: 1.25rem;"></i>
                             Video Galeri
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.ppdb.applicants.index') }}"
+                           class="nav-link @if (request()->routeIs('admin.ppdb.applicants.*') || request()->routeIs('admin.ppdb.recap.*')) fw-bold text-primary @else text-dark @endif">
+                            <i class="fas fa-user-graduate me-2" aria-hidden="true" style="width: 1.25rem;"></i>
+                            Pendaftar PPDB
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.ppdb.periods.index') }}"
+                           class="nav-link @if (request()->routeIs('admin.ppdb.periods.*')) fw-bold text-primary @else text-dark @endif">
+                            <i class="fas fa-calendar-check me-2" aria-hidden="true" style="width: 1.25rem;"></i>
+                            Periode PPDB
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.complaints.index') }}"
+                           class="nav-link @if (request()->routeIs('admin.complaints.*')) fw-bold text-primary @else text-dark @endif">
+                            <i class="fas fa-comment-dots me-2" aria-hidden="true" style="width: 1.25rem;"></i>
+                            Kritik & Pengaduan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.ai-usage.index') }}"
+                           class="nav-link @if (request()->routeIs('admin.ai-usage.*')) fw-bold text-primary @else text-dark @endif">
+                            <i class="fas fa-chart-line me-2" aria-hidden="true" style="width: 1.25rem;"></i>
+                            Audit Penggunaan AI
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.profile.edit') }}"
+                           class="nav-link @if (request()->routeIs('admin.profile.*')) fw-bold text-primary @else text-dark @endif">
+                            <i class="fas fa-user-shield me-2" aria-hidden="true" style="width: 1.25rem;"></i>
+                            Profil Admin
                         </a>
                     </li>
                     <li class="nav-item">

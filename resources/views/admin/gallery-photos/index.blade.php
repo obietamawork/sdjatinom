@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Foto — ' . $galleryAlbum->title . ' — Admin')
+@section('title', 'Foto | ' . $galleryAlbum->title)
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">

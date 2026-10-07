@@ -145,6 +145,8 @@
     @enderror
 </div>
 
+<x-admin.content-assistant-panel target="bio" altTarget="image_alt_text" />
+
 <div class="row">
     {{-- Is Active --}}
     <div class="col-md-4 mb-3">

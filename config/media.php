@@ -63,11 +63,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | Maximum allowed file size in kilobytes.
-    | Default: 2048 KB (2 MB).
+    | Default: 10240 KB (10 MB) so ordinary phone photos are accepted;
+    | the image is compressed to WebP after upload.
     |
     */
 
-    'max_upload_kb' => env('MEDIA_MAX_UPLOAD_KB', 2048),
+    'max_upload_kb' => env('MEDIA_MAX_UPLOAD_KB', 10240),
 
     /*
     |--------------------------------------------------------------------------
@@ -111,22 +112,23 @@ return [
     |--------------------------------------------------------------------------
     |
     | Guardrails before GD decodes the image into memory. A compressed image can
-    | be under 2 MB while still having a very large pixel count. Rejecting those
+    | be small in bytes while still having a very large pixel count. Rejecting those
     | early prevents fatal memory errors on shared-hosting-like PHP limits.
     |
     */
 
-    'max_input_width' => (int) env('MEDIA_MAX_INPUT_WIDTH', 5000),
-    'max_input_height' => (int) env('MEDIA_MAX_INPUT_HEIGHT', 5000),
-    'max_input_pixels' => (int) env('MEDIA_MAX_INPUT_PIXELS', 12000000),
+    'max_input_width' => (int) env('MEDIA_MAX_INPUT_WIDTH', 10000),
+    'max_input_height' => (int) env('MEDIA_MAX_INPUT_HEIGHT', 10000),
+    'max_input_pixels' => (int) env('MEDIA_MAX_INPUT_PIXELS', 40000000),
 
     /*
     |--------------------------------------------------------------------------
     | Minimum Dimensions
     |--------------------------------------------------------------------------
     |
-    | The minimum width and height in pixels for uploaded images.
-    | Images smaller than this are rejected.
+    | The minimum width and height in pixels for uploaded images. Images
+    | smaller than this are never rejected — they are scaled up
+    | automatically to meet it (see ImageOptimizationService::upscaleToMeetMinimum()).
     |
     */
 
@@ -185,6 +187,8 @@ return [
             ],
         ],
         'gallery' => [
+            'minimum_width' => 800,
+            'minimum_height' => 600,
             'main' => [
                 'max_width' => 1600,
                 'max_height' => 1600,

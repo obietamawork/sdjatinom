@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Album Galeri — Admin')
+@section('title', 'Album Galeri')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -107,17 +107,20 @@
                                     <td class="text-end pe-3">
                                         <a href="{{ route('admin.gallery-albums.photos.index', $album) }}"
                                            class="btn btn-sm btn-outline-info me-1"
-                                           title="Kelola Foto">
+                                           title="Kelola Foto"
+                                           aria-label="Kelola Foto {{ $album->title }}">
                                             <i class="fas fa-images" aria-hidden="true"></i>
                                         </a>
                                         <a href="{{ route('admin.gallery-albums.edit', $album) }}"
                                            class="btn btn-sm btn-outline-primary me-1"
-                                           title="Edit">
+                                           title="Edit"
+                                           aria-label="Edit {{ $album->title }}">
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                         </a>
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-danger"
                                                 title="Hapus"
+                                                aria-label="Hapus {{ $album->title }}"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#deleteModal-{{ $album->id }}">
                                             <i class="fas fa-trash" aria-hidden="true"></i>

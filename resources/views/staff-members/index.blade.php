@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', 'Guru dan Staf — SD Negeri 1 Jatinom')
+@section('title', 'Guru dan Staf')
 @section('meta_description', 'Profil tenaga pendidik dan kependidikan SD Negeri 1 Jatinom')
 @section('canonical', route('staff-members.index'))
-@section('og_title', 'Guru dan Staf — SD Negeri 1 Jatinom')
+@section('og_title', 'Guru dan Staf')
 @section('og_description', 'Profil tenaga pendidik dan kependidikan SD Negeri 1 Jatinom')
 @section('og_url', route('staff-members.index'))
 

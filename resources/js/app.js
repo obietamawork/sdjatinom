@@ -19,3 +19,5 @@ import './image-upload-preview';
 // Phase 8 AI features (feature-flagged in Blade)
 import './school-chatbot';
 import './content-assistant';
+
+// Phase 9 guided PPDB and complaint chatbot foundations

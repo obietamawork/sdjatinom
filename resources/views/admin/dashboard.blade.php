@@ -1,108 +1,36 @@
 @extends('layouts.admin')
 
-@section('title', 'Dasbor — Admin')
+@section('title', 'Dasbor')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-start mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-1">Selamat datang, {{ Auth::user()->name }}</h1>
-            <p class="text-muted small mb-0">
-                {{ $siteSettings->school_name ?? config('app.name', 'SD Negeri 1 Jatinom') }}
-                @if ($siteSettings->tagline)
-                    — {{ $siteSettings->tagline }}
-                @endif
-            </p>
-            @if (Auth::user()->last_login_at)
-                <p class="text-muted small mb-0 mt-1">
-                    Terakhir masuk: {{ Auth::user()->last_login_at->timezone('Asia/Jakarta')->isoFormat('D MMMM YYYY, HH:mm') }} WIB
-                </p>
-            @else
-                <p class="text-muted small mb-0 mt-1">Ini adalah masuk pertama Anda.</p>
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1">Selamat datang, {{ Auth::user()->name }}</h1>
+        <p class="text-muted small mb-0">
+            {{ $siteSettings->school_name ?? config('app.name', 'SD Negeri 1 Jatinom') }}
+            @if ($siteSettings->tagline)
+                — {{ $siteSettings->tagline }}
             @endif
-        </div>
-        <form method="POST" action="{{ route('admin.logout') }}">
-            @csrf
-            <button type="submit" class="btn btn-outline-danger btn-sm">
-                <i class="fas fa-sign-out-alt me-1" aria-hidden="true"></i>
-                Keluar
-            </button>
-        </form>
+        </p>
+        @if (Auth::user()->last_login_at)
+            <p class="text-muted small mb-0 mt-1">
+                Terakhir masuk: {{ Auth::user()->last_login_at->timezone('Asia/Jakarta')->isoFormat('D MMMM YYYY, HH:mm') }} WIB
+            </p>
+        @else
+            <p class="text-muted small mb-0 mt-1">Ini adalah masuk pertama Anda.</p>
+        @endif
     </div>
 
     {{-- Summary Cards --}}
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalPages'] }}</p>
-                    <p class="small text-muted mb-0">Halaman</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalPosts'] }}</p>
-                    <p class="small text-muted mb-0">Berita</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalCategories'] }}</p>
-                    <p class="small text-muted mb-0">Kategori</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalAnnouncements'] }}</p>
-                    <p class="small text-muted mb-0">Pengumuman</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalAgendas'] }}</p>
-                    <p class="small text-muted mb-0">Agenda</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalStaffMembers'] }}</p>
-                    <p class="small text-muted mb-0">Guru/Staf</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalFacilities'] }}</p>
-                    <p class="small text-muted mb-0">Fasilitas</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalAchievements'] }}</p>
-                    <p class="small text-muted mb-0">Prestasi</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center py-3">
-                    <p class="fs-4 fw-bold mb-0 text-primary">{{ $stats['totalDownloads'] }}</p>
-                    <p class="small text-muted mb-0">Unduhan</p>
-                </div>
-            </div>
-        </div>
+    <div class="admin-stats" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div class="admin-stats__tile"><div class="admin-stats__label">Halaman</div><div class="admin-stats__value">{{ $stats['totalPages'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Berita</div><div class="admin-stats__value">{{ $stats['totalPosts'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Kategori</div><div class="admin-stats__value">{{ $stats['totalCategories'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Pengumuman</div><div class="admin-stats__value">{{ $stats['totalAnnouncements'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Agenda</div><div class="admin-stats__value">{{ $stats['totalAgendas'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Guru/Staf</div><div class="admin-stats__value">{{ $stats['totalStaffMembers'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Fasilitas</div><div class="admin-stats__value">{{ $stats['totalFacilities'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Prestasi</div><div class="admin-stats__value">{{ $stats['totalAchievements'] }}</div></div>
+        <div class="admin-stats__tile"><div class="admin-stats__label">Unduhan</div><div class="admin-stats__value">{{ $stats['totalDownloads'] }}</div></div>
     </div>
 
     {{-- Detailed Stats Row --}}

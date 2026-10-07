@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masuk Admin — {{ config('app.name', 'SD Negeri 1 Jatinom') }}</title>
+    @php($loginSettings = app(\App\Services\Settings\SiteSettingService::class))
+    <title>Masuk Admin | {{ $loginSettings->schoolShortName() }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="d-flex align-items-center justify-content-center" style="min-height: 100vh; background-color: var(--color-background);">
@@ -14,8 +16,9 @@
                     <div class="card-body p-4">
                         {{-- Header --}}
                         <div class="text-center mb-4">
+                            <x-brand-logo alt="" class="admin-login__logo mx-auto mb-3" />
                             <h1 class="h4 fw-bold mb-1" style="color: var(--color-primary);">
-                                SD Negeri 1 Jatinom
+                                {{ $loginSettings->schoolName() }}
                             </h1>
                             <p class="text-muted small mb-0">Masuk Admin</p>
                         </div>
@@ -104,6 +107,9 @@
                                 <i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i>
                                 Masuk
                             </button>
+                            <div class="text-end mt-2">
+                                <a href="{{ route('admin.password.request') }}" class="small">Lupa kata sandi?</a>
+                            </div>
                         </form>
 
                         {{-- Back to website --}}

@@ -2,81 +2,75 @@
 
 ## Direction
 
-The visual identity is:
+Concept name: **"Buku Tulis"** (exercise book) — ink, paper, and the red margin
+rule that runs down every Indonesian school notebook, reinterpreted as the
+site's structural signature.
 
 ```text
 Warm, modern, premium, educational, clean, friendly, professional.
 ```
 
-It must not look childish, overly corporate, predominantly green, or predominantly blue.
+It must not look childish, overly corporate, or use rounded gradient-card
+"AI template" hero patterns.
 
 ## Palette
 
 ```css
 :root {
-    --color-primary: #B4533C;
-    --color-primary-hover: #9E4935;
-    --color-primary-dark: #8F3F2F;
+    --color-ink: #1B2440;          /* headings, nav, admin chrome */
+    --color-ink-soft: #4B5470;     /* secondary/muted text */
+    --color-paper: #F6F3EA;        /* page background */
+    --color-paper-raised: #FFFFFF; /* card/surface background */
 
-    --color-secondary: #6D3B5E;
-    --color-secondary-hover: #5C314F;
+    --color-margin: #B8362A;       /* signature accent — the margin rule */
+    --color-margin-hover: #96271D;
+    --color-margin-deep: #7A2018;
 
-    --color-accent: #C7923E;
-    --color-accent-soft: #F2E1BF;
+    --color-brass: #A9812E;        /* achievements, official marks */
+    --color-brass-soft: #F1E6C8;
 
-    --color-background: #FFF8F2;
-    --color-surface: #FFFFFF;
-    --color-surface-soft: #F4E7DA;
-    --color-border: #EBD8C5;
-
-    --color-text: #2B211F;
-    --color-text-muted: #6F625D;
-
-    --color-focus: #6F5A7A;
-    --color-info: #6F5A7A;
-    --color-success: #697A42;
-    --color-warning: #B7791F;
-    --color-danger: #B3261E;
+    --color-rule: #DAD3C2;         /* hairline borders */
+    --color-rule-strong: #C9C0AA;  /* stronger borders, frame mounts */
+    --color-line-blue: #C9D4E9;    /* faint ruled-notebook texture */
 }
 ```
 
+`--color-primary`, `--color-secondary`, `--color-accent`, `--color-text`,
+`--color-text-muted`, `--color-surface`, `--color-background`, `--color-border`
+remain as backward-compatible aliases (see `resources/css/app.css`) so
+existing inline `var(--color-primary)` references keep working — always
+prefer the named tokens above in new work.
+
 Usage target:
 
-- 70% neutral backgrounds and surfaces.
-- 20% terracotta and plum.
-- 10% gold, violet, and semantic colors.
-
-Do not use white text on muted gold without checking contrast.
+- ~75% paper/ink neutrals.
+- The margin red is a single, restrained signature accent — not a
+  background color, not decoration for its own sake.
+- Brass is reserved for achievements/official marks, used sparingly.
 
 ## Typography
 
-Primary family:
+Self-hosted (bundled via Vite, see `resources/css/fonts.css` and
+`resources/fonts/`, licensed SIL OFL 1.1):
 
-```text
-Plus Jakarta Sans
-```
-
-Fallback:
+- Display (headings, hero): **Fraunces**, weights 600/700, italic 500 for
+  eyebrow/editorial labels. Fallback: Georgia, serif.
+- Body / UI: **IBM Plex Sans**, weights 400/500/600/700. Fallback: system-ui.
+- Data / meta (dates, ticket numbers, mono labels): **IBM Plex Mono**,
+  weights 400/500.
 
 ```css
-font-family:
-    "Plus Jakarta Sans",
-    Inter,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+--font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+--font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 ```
 
 Weights:
 
 - Body: 400.
-- Labels: 500.
+- Labels/meta: 500, often uppercase + letter-spacing in mono.
 - Buttons: 600.
-- Headings: 600–700.
-
-Fonts should be bundled locally when licensing permits.
+- Headings: 600–700 (h1/h2 default to 700 globally).
 
 ## Layout
 
@@ -88,70 +82,85 @@ Fonts should be bundled locally when licensing permits.
 
 ## Components
 
-- Border radius: 14–20 px (cards), 10–14 px (buttons), 24–30 px (hero).
-- Shadows: subtle, warm-neutral (`rgba(43,33,31,0.08)` max).
-- Prefer clear borders over heavy shadows.
-- Avoid glassmorphism.
-- Avoid loud gradients — use one dominant gradient subtly.
-- Avoid neon colors.
-- Use real school activity photos as the main visual energy.
-- Keep animation restrained.
+- Radius: sharp/ledger — 2px on controls and cards (`--radius-control`,
+  `--radius-card`), not the "rounded-lg everywhere" template look.
+- No shadows on cards; use a 1px border, and border-color shifts to the
+  margin red on hover instead of elevation.
+- The picture-mount frame (hero, feature images, contact map) uses a double
+  border — `border` + `outline` with `outline-offset` — evoking a
+  certificate/photo mount, filled with a faint ruled-notebook texture
+  (`repeating-linear-gradient` at 30px intervals, `--color-line-blue`).
+- Avoid glassmorphism, loud gradients, and neon colors.
+- Use real school activity photos as the main visual energy; the line-icon
+  fallback (large Font Awesome icon in `--color-rule-strong`) is used only
+  when no photos exist yet.
+- Keep animation restrained; the hero carousel hard-cuts between slides
+  (no crossfade) so per-slide text blocks size naturally.
 - Respect `prefers-reduced-motion`.
 
 ## Navbar
 
 - Height: ~72px.
-- Brand: school short name or full name, with optional "Kabupaten Wonogiri" sublabel.
+- Brand: a 3px margin-red rule to the left of the school name acts as the
+  mark — no icon tile/logo square.
 - Menu grouped into dropdowns: Profil Sekolah, Informasi, Direktori, Galeri.
-- Active state on parent dropdown when child is active.
-- Sticky top, subtle bottom shadow.
+- Active state: colored text + 2px bottom border in margin red (no pill
+  background).
+- Sticky top, 1px bottom border (no shadow).
 - Mobile dropdowns collapse as accordion-like list.
 
 ## Footer
 
-- Background: surface-soft.
+- Background: `--color-ink` (navy), not brown.
 - Three-column grid: School info (name, tagline, address), Menu quick links, Contact & social.
 - Only render sections with data: no phone/email rows when empty, no social section when links empty.
 - No placeholder text or "akan ditambahkan" messages.
-- Social link icons use a subtle square surface, turn terracotta on hover.
+- Social link icons: bordered square, border turns margin red on hover.
 
 ## Hero
 
-- Two-column layout: 60% content / 40% visual on desktop.
-- Eyebrow "Website Resmi" with graduation cap icon.
-- School name, tagline, description, two CTAs.
-- Right side: school photo thumbnail (WebP) or abstract CSS composition with geometric shapes and info card.
-- No stock images.
-- Bottom corners rounded (28px) on desktop, flat on mobile.
+- Editorial split: text column (left, border-left 3px margin red) / picture-mount
+  frame (right) on desktop; stacks on mobile.
+- Eyebrow "Website Resmi" with graduation cap icon, pill-outlined in margin red.
+- School name (Fraunces 700), tagline, description, two CTAs.
+- Right side: photo inside the ruled picture-mount frame, or the muted
+  line-icon fallback when no photos exist yet. No stock images.
+- Carousel slides are full editorial units (text + photo change together);
+  controls are a plain prev/dot/next row below the frame, not overlaid on
+  the photo.
+- Closes with a 3px margin-red rule (replaces rounded hero corners).
 
 ## Page Header
 
-- Background: subtle gradient (surface-soft → background).
-- Padding vertical: 40px desktop, 24px mobile.
-- Title and subtitle close together.
-- No viewport-height or large fixed heights.
-- Breadcrumb immediately above.
+- Background: `--color-surface`, 1px bottom border (no gradient).
+- Title block has a 3px margin-red left border, matching the hero/section
+  pattern.
+- Padding vertical: ~40px desktop, ~20px mobile.
+- Breadcrumb immediately above, mono-styled with `/` dividers.
 
 ## Quick Links
 
-- Grid: 4 columns × 2 rows on desktop, 3 columns on tablet, 2 columns on mobile.
-- Each card: compact, icon in a small square surface, label, optional helper text.
-- Hover: translateY(-3px), subtle shadow.
-- Icon wrapper: 44×44px rounded square with primary-tinted background.
+- Ledger grid: 4 columns on desktop, 3 tablet, 1 mobile — cells share
+  hairline borders (`border-top`/`border-left` on the grid, `border-right`/
+  `border-bottom` per cell), not separate floating cards.
+- Each cell: a small mono uppercase tag (category), Fraunces label, helper
+  text. No icon medallion.
+- Hover: background tints to `--color-background`, no lift/shadow.
 
 ## Cards
 
-- Radius: 16px.
+- Radius: 0 (sharp).
 - Body padding: 1.25rem–1.35rem.
-- Border: 1px solid border color.
-- Hover: translateY(-3px), shadow.
-- Meta section separated from body by a top border.
+- Border: 1px solid border color; hover shifts border color to margin red
+  (no translateY lift, no shadow).
+- Meta section separated from body by a top border; meta text uses the
+  mono face.
 
 ## Empty State
 
-- Maximum width: 560px (320px for compact).
-- Icon: 2.25rem, low opacity.
-- Title in text color, description in muted.
+- Maximum width: 620px.
+- Icon: square chip in `--color-surface-soft`, margin-red icon.
+- Title in Fraunces 700, description in muted ink.
 - Action link uses ghost button.
 - No large viewport height.
 - Sections with no data are hidden entirely on homepage.
@@ -162,14 +171,14 @@ Public button variants:
 
 | Variant | Background | Text | Border | Hover |
 |---|---|---|---|---|
-| `btn-public-primary` | Terracotta | White | 2px Terracotta | Hover shade + lift |
-| `btn-public-secondary` | Plum | White | 2px Plum | Hover shade + lift |
-| `btn-public-outline` | Transparent | Terracotta | 2px Terracotta | Fill Terracotta, white text |
-| `btn-public-ghost` | Transparent | Text color | None | Subtle bg + primary text |
-| `btn-hero-primary` | White | Terracotta | None | Lift + shadow |
-| `btn-hero-secondary` | Transparent | White | 2px 50% white | Full white border + bg |
+| `btn-public-primary` | Margin red | White | 1.5px margin red | Darker red shade |
+| `btn-public-secondary` | Ink navy | White | 1.5px ink navy | Darker navy shade |
+| `btn-public-outline` | Transparent | Ink | 1.5px ink | Fill ink, white text |
+| `btn-public-ghost` | Transparent | Muted ink | 1px border color | Border + text turn margin red |
+| `btn-hero-primary` | Margin red | White | 1.5px margin red | Darker red shade |
+| `btn-hero-secondary` | Transparent | Ink | 1.5px ink | Fill ink, white text |
 
-All buttons: border-radius 12px, font-weight 600, icon gap 0.5rem.
+All buttons: border-radius 2px, font-weight 600, icon gap 0.5rem.
 
 ## Section Action Link
 

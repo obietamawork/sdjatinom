@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', 'Prestasi — SD Negeri 1 Jatinom')
+@section('title', 'Prestasi')
 @section('meta_description', 'Prestasi sekolah, siswa, guru, dan tim SD Negeri 1 Jatinom')
 @section('canonical', route('achievements.index'))
-@section('og_title', 'Prestasi — SD Negeri 1 Jatinom')
+@section('og_title', 'Prestasi')
 @section('og_description', 'Prestasi sekolah, siswa, guru, dan tim SD Negeri 1 Jatinom')
 @section('og_url', route('achievements.index'))
 

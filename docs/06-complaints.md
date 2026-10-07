@@ -1,5 +1,11 @@
 # Criticism, Suggestions, and Complaints
 
+## Implementation Status
+
+The standard criticism, suggestion, and complaint flow in Phase 6, its chatbot foundation, and the guided backend chat submission are complete. Optional AI analysis remains future work.
+
+Implementation details and verification results are documented in `docs/34-standard-complaints.md` and `docs/35-phase9-chatbot-foundations.md`.
+
 ## Two Flows
 
 ### Flow A — Standard form
@@ -16,20 +22,27 @@ Information page
 -> Admin review and follow-up
 ```
 
-### Flow B — Chatbot foundation
+### Flow B — Chatbot foundation and guided submission
 
-Implemented only in the final phase.
+Implemented in the final roadmap phase.
 
-The foundation:
+The information foundation:
 
 - Explains the process.
 - Offers anonymous or contact choices.
-- Links to the standard form.
+- Can switch safely to the deterministic complaint-submission tool.
 - Maintains a chat session.
 - Uses whitelisted suggested actions.
 - Has fallback behavior.
 
 It must not submit a complaint without explicit user confirmation.
+
+The Pengaduan mode in the global chatbot calls a guided submission endpoint that
+collects one validated field at a time, keeps the working data only in the server
+session, and does not call an AI model.
+It supports anonymous and identified reports. A ticket, tracking token, and initial
+status history are created only after the user reviews the summary and selects
+`Konfirmasi dan Kirim`. Attachments remain available only through the standard form.
 
 ## Standard Form Fields
 
@@ -39,7 +52,7 @@ Suggested fields:
 - submission_type
 - is_anonymous
 - name nullable
-- contact nullable
+- contact nullable, email only
 - category
 - title
 - chronology
@@ -62,6 +75,11 @@ rejected
 Only the admin changes statuses.
 
 Store status history and follow-up notes.
+
+For identified reports, a valid optional email address can receive the ticket
+number, one-time visible tracking code, and later status updates through Resend.
+Anonymous reports discard both name and email. Notification emails never include
+the report title, chronology, identity, or attachment.
 
 ## Original Report Integrity
 
@@ -128,3 +146,8 @@ Buka Form Pengaduan
 Lihat Cara Kerja
 Batalkan
 ```
+
+The guided submission uses its own `welcome`, `collecting`, `review`, `handoff`,
+and `cancelled` states. The `handoff` state here means the confirmed backend
+transaction has produced a ticket and private tracking destination; it is not a
+menu link to the standard form. Explanatory AI conversation cannot submit a report.

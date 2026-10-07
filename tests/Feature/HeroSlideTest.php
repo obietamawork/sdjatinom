@@ -61,7 +61,7 @@ class HeroSlideTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.hero-slides.store'), [
                 'title' => 'Sorotan Beranda',
-                'image' => UploadedFile::fake()->image('hero.jpg', 1280, 720)->size(2049),
+                'image' => UploadedFile::fake()->image('hero.jpg', 1280, 720)->size(10241),
                 'image_alt_text' => 'Siswa mengikuti kegiatan sekolah di halaman',
                 'is_active' => true,
                 'sort_order' => 0,

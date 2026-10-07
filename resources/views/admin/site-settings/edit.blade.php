@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Pengaturan Situs — Admin')
+@section('title', 'Pengaturan Situs')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -10,7 +10,7 @@
         </div>
     </div>
 
-    <div class="card shadow-sm border-0">
+    <div class="card border">
         <div class="card-body">
             <form method="POST" action="{{ route('admin.site-settings.update') }}">
                 @csrf
@@ -18,6 +18,16 @@
 
                 {{-- School Identity --}}
                 <h5 class="fw-bold mb-3 border-bottom pb-2">Identitas Sekolah</h5>
+                <div class="site-settings-logo mb-4" aria-labelledby="official-logo-heading">
+                    <x-brand-logo class="site-settings-logo__image" />
+                    <div>
+                        <h6 id="official-logo-heading" class="fw-bold mb-1">Logo Resmi Sekolah</h6>
+                        <p class="text-muted small mb-0">
+                            Logo ini dipakai pada identitas website, panel admin, dan ikon tab browser. Aset resmi
+                            dikelola bersama kode agar konsisten dan tidak dapat diganti dengan berkas yang tidak terverifikasi.
+                        </p>
+                    </div>
+                </div>
                 <div class="row mb-3">
                     <div class="col-md-6 mb-3">
                         <label for="school_name" class="form-label fw-medium">
@@ -65,6 +75,8 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+
+                <x-admin.content-assistant-panel target="tagline" metaTarget="meta_description" />
 
                 {{-- Contact --}}
                 <h5 class="fw-bold mb-3 mt-4 border-bottom pb-2">Kontak</h5>
@@ -117,16 +129,39 @@
                 <h5 class="fw-bold mb-3 mt-4 border-bottom pb-2">Tautan</h5>
                 <div class="row mb-3">
                     <div class="col-md-6 mb-3">
-                        <label for="maps_url" class="form-label fw-medium">Google Maps</label>
+                        <label for="maps_url" class="form-label fw-medium">Tautan Google Maps</label>
                         <input type="url" id="maps_url" name="maps_url"
                                class="form-control @error('maps_url') is-invalid @enderror"
                                value="{{ old('maps_url', $settings->maps_url) }}"
                                maxlength="500"
                                placeholder="https://maps.google.com/...">
+                        <div class="form-text small">
+                            <i class="fas fa-info-circle me-1" aria-hidden="true"></i>
+                            Tautan "Buka di Google Maps" pada halaman Kontak.
+                        </div>
                         @error('maps_url')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="maps_embed_url" class="form-label fw-medium">URL Sematan Peta</label>
+                        <input type="url" id="maps_embed_url" name="maps_embed_url"
+                               class="form-control @error('maps_embed_url') is-invalid @enderror"
+                               value="{{ old('maps_embed_url', $settings->maps_embed_url) }}"
+                               maxlength="1000"
+                               placeholder="https://www.google.com/maps/embed?pb=...">
+                        <div class="form-text small">
+                            <i class="fas fa-info-circle me-1" aria-hidden="true"></i>
+                            Buka lokasi sekolah di Google Maps &rarr; Bagikan &rarr; Sematkan peta &rarr; salin hanya
+                            bagian <code>src="..."</code> dari kode HTML yang diberikan, lalu tempel di sini. Kosongkan
+                            jika belum ada; peta tidak akan ditampilkan di halaman Kontak.
+                        </div>
+                        @error('maps_embed_url')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="row mb-3">
                     <div class="col-md-6 mb-3">
                         <label for="facebook_url" class="form-label fw-medium">Facebook</label>
                         <input type="url" id="facebook_url" name="facebook_url"
@@ -165,7 +200,7 @@
                 {{-- Website --}}
                 <h5 class="fw-bold mb-3 mt-4 border-bottom pb-2">Website</h5>
                 <div class="mb-3">
-                    <label for="meta_description" class="form-label fw-medium">Meta Description</label>
+                    <label for="meta_description" class="form-label fw-medium">Deskripsi Mesin Pencari</label>
                     <textarea id="meta_description" name="meta_description" rows="2"
                               class="form-control @error('meta_description') is-invalid @enderror"
                               maxlength="255"
@@ -175,7 +210,7 @@
                     @enderror
                 </div>
                 <div class="mb-3">
-                    <label for="footer_text" class="form-label fw-medium">Footer Text</label>
+                    <label for="footer_text" class="form-label fw-medium">Teks Footer</label>
                     <textarea id="footer_text" name="footer_text" rows="2"
                               class="form-control @error('footer_text') is-invalid @enderror"
                               maxlength="2000"
@@ -187,7 +222,7 @@
 
                 <div class="alert alert-warning small" role="alert">
                     <i class="fas fa-exclamation-triangle me-1" aria-hidden="true"></i>
-                    <strong>Perhatian:</strong> Jangan memasukkan kata sandi, API key, atau data rahasia lainnya di sini. Pengaturan ini hanya untuk identitas dan kontak publik. Logo dan gambar akan ditambahkan pada fase pengembangan berikutnya.
+                    <strong>Perhatian:</strong> Jangan memasukkan kata sandi, API key, atau data rahasia lainnya di sini. Pengaturan ini hanya untuk identitas dan kontak publik.
                 </div>
 
                 <div class="d-flex gap-2">

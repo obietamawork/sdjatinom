@@ -62,7 +62,8 @@
             @if ($minimumDimensions)
                 <li>
                     <i class="fas fa-compress me-1" aria-hidden="true"></i>
-                    <strong>Dimensi minimum:</strong> {{ $minimumDimensions }}
+                    <strong>Dimensi minimum disarankan:</strong> {{ $minimumDimensions }}
+                    — foto yang lebih kecil tetap diterima dan akan diperbesar otomatis.
                 </li>
             @endif
             @if ($maximumDimensions)
@@ -79,7 +80,7 @@
         @if ($conversionNotice)
             <p class="mb-0 mt-1 small">
                 <i class="fas fa-sync-alt me-1" aria-hidden="true"></i>
-                Gambar akan dioptimalkan, diperkecil sesuai preset, dikompresi, dan dikonversi otomatis ke WebP.
+                Gambar akan dioptimalkan otomatis — diperbesar jika terlalu kecil, diperkecil jika terlalu besar — lalu dikompresi dan dikonversi ke WebP.
             </p>
         @endif
         @if ($thumbnailNotice)

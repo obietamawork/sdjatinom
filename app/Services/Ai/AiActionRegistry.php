@@ -30,6 +30,16 @@ class AiActionRegistry
                 'allowed_params' => ['question'],
                 'max_actions' => 1,
             ],
+            'ppdb_view_requirements' => ['allowed_params' => [], 'max_actions' => 5],
+            'ppdb_view_schedule' => ['allowed_params' => [], 'max_actions' => 5],
+            'ppdb_explain_process' => ['allowed_params' => [], 'max_actions' => 5],
+            'ppdb_open_form' => ['allowed_params' => [], 'max_actions' => 5],
+            'ppdb_check_documents' => ['allowed_params' => [], 'max_actions' => 5],
+            'contact_school' => ['allowed_params' => [], 'max_actions' => 5],
+            'complaint_choose_anonymous' => ['allowed_params' => [], 'max_actions' => 5],
+            'complaint_include_contact' => ['allowed_params' => [], 'max_actions' => 5],
+            'complaint_explain_process' => ['allowed_params' => [], 'max_actions' => 5],
+            'complaint_open_form' => ['allowed_params' => [], 'max_actions' => 5],
         ];
     }
 
@@ -93,6 +103,10 @@ class AiActionRegistry
 
         $seen = [];
         foreach ($actions as $i => $actionData) {
+            if (! is_array($actionData)) {
+                return ['valid' => false, 'error' => "Action at index {$i} must be an object, not a plain value."];
+            }
+
             $action = $actionData['action'] ?? '';
 
             if (isset($seen[$action])) {

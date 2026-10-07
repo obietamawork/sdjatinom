@@ -133,7 +133,7 @@
     @enderror
 </div>
 
-<x-admin.content-assistant-panel target="content" />
+<x-admin.content-assistant-panel target="content" titleTarget="title" altTarget="image_alt_text" />
 
 <hr class="my-4">
 

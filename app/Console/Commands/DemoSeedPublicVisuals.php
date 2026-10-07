@@ -38,15 +38,10 @@ class DemoSeedPublicVisuals extends Command
 
         $this->info('Seeding demo public visual data...');
 
-        // Ensure admin exists
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@demo.test'],
-            [
-                'name' => 'Admin Demo',
-                'password' => bcrypt('password'),
-                'is_active' => true,
-            ]
-        );
+        $admin = User::query()->where('is_active', true)->first();
+        if (! $admin) {
+            $this->warn('Tidak ada admin aktif. Data demo akan dibuat tanpa penulis admin.');
+        }
 
         // Ensure published core pages
         $corePages = [
@@ -143,7 +138,7 @@ class DemoSeedPublicVisuals extends Command
                 $existing = Post::where('title', $pd['title'])->first();
                 if (! $existing) {
                     Post::create(array_merge($pd, [
-                        'author_id' => $admin->id,
+                        'author_id' => $admin?->id,
                         'status' => 'published',
                         'published_at' => Carbon::now()->subDays(rand(1, 30)),
                     ]));
@@ -155,7 +150,7 @@ class DemoSeedPublicVisuals extends Command
         Announcement::withoutEvents(function () use ($admin) {
             if (Announcement::count() === 0) {
                 Announcement::create([
-                    'author_id' => $admin->id,
+                    'author_id' => $admin?->id,
                     'title' => 'Pengumuman Pembagian Raport Semester Genap',
                     'slug' => 'pengumuman-pembagian-raport',
                     'summary' => 'Pembagian raport semester genap tahun ajaran 2025/2026 akan dilaksanakan pada tanggal 20 Juni 2026.',
@@ -168,7 +163,7 @@ class DemoSeedPublicVisuals extends Command
                 ]);
 
                 Announcement::create([
-                    'author_id' => $admin->id,
+                    'author_id' => $admin?->id,
                     'title' => 'Libur Semester Genap Tahun Ajaran 2025/2026',
                     'slug' => 'libur-semester-genap',
                     'summary' => 'Libur semester genap dimulai pada 21 Juni 2026 hingga 12 Juli 2026.',
@@ -186,7 +181,7 @@ class DemoSeedPublicVisuals extends Command
         Agenda::withoutEvents(function () use ($admin) {
             if (Agenda::count() === 0) {
                 Agenda::create([
-                    'author_id' => $admin->id,
+                    'author_id' => $admin?->id,
                     'title' => 'Rapat Orang Tua Murid',
                     'slug' => 'rapat-orang-tua-murid',
                     'summary' => 'Rapat koordinasi orang tua murid kelas 1-6.',
@@ -199,7 +194,7 @@ class DemoSeedPublicVisuals extends Command
                 ]);
 
                 Agenda::create([
-                    'author_id' => $admin->id,
+                    'author_id' => $admin?->id,
                     'title' => 'Lomba Peringatan Hari Kemerdekaan',
                     'slug' => 'lomba-hari-kemerdekaan',
                     'summary' => 'Lomba dalam rangka memperingati Hari Kemerdekaan RI.',
@@ -212,7 +207,7 @@ class DemoSeedPublicVisuals extends Command
                 ]);
 
                 Agenda::create([
-                    'author_id' => $admin->id,
+                    'author_id' => $admin?->id,
                     'title' => 'Ujian Tengah Semester Ganjil',
                     'slug' => 'ujian-tengah-semester',
                     'summary' => 'Pelaksanaan ujian tengah semester ganjil tahun ajaran 2026/2027.',

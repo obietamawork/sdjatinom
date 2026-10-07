@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', 'Fasilitas — SD Negeri 1 Jatinom')
+@section('title', 'Fasilitas')
 @section('meta_description', 'Sarana dan prasarana SD Negeri 1 Jatinom')
 @section('canonical', route('facilities.index'))
-@section('og_title', 'Fasilitas — SD Negeri 1 Jatinom')
+@section('og_title', 'Fasilitas')
 @section('og_description', 'Sarana dan prasarana SD Negeri 1 Jatinom')
 @section('og_url', route('facilities.index'))
 

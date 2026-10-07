@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', 'Kontak — SD Negeri 1 Jatinom')
+@section('title', 'Kontak')
 @section('meta_description', 'Informasi kontak resmi SD Negeri 1 Jatinom, Kecamatan Jatinom, Kabupaten Wonogiri.')
 @section('canonical', route('contact.index'))
-@section('og_title', 'Kontak — SD Negeri 1 Jatinom')
+@section('og_title', 'Kontak')
 @section('og_description', 'Informasi kontak resmi SD Negeri 1 Jatinom, Kecamatan Jatinom, Kabupaten Wonogiri.')
 @section('og_url', route('contact.index'))
 
@@ -95,6 +95,19 @@
         @endif
     </section>
 
+    {{-- Map --}}
+    @if ($siteSettings->maps_embed_url)
+        <section class="contact-map">
+            <span class="contact-map__tag">Peta Lokasi &middot; Google Maps</span>
+            <iframe
+                src="{{ $siteSettings->maps_embed_url }}"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                title="Peta lokasi {{ $siteSettings->school_name ?? 'SD Negeri 1 Jatinom' }}"
+            ></iframe>
+        </section>
+    @endif
+
     <section class="contact-route-grid" aria-label="Informasi publik terkait">
         <a href="{{ route('announcements.index') }}">
             <i class="fas fa-bullhorn" aria-hidden="true"></i>
@@ -117,42 +130,35 @@
     {{-- Social Media --}}
     @if ($hasSocial)
         <section class="mb-5">
-            <div class="row">
-                <div class="col-lg-8 mx-auto">
-                    <div class="text-center mb-4">
-                        <h2 class="h4 fw-bold mb-1">Media Sosial</h2>
-                        <p class="text-muted small">Ikuti kami di media sosial untuk informasi terbaru</p>
-                    </div>
-                    <div class="d-flex justify-content-center gap-3 flex-wrap">
-                        @if ($siteSettings->facebook_url)
-                            <a href="{{ $siteSettings->facebook_url }}"
-                               target="_blank" rel="noopener noreferrer"
-                               class="btn-public-outline"
-                               aria-label="Facebook SD Negeri 1 Jatinom">
-                                <i class="fab fa-facebook-f me-2" aria-hidden="true"></i>
-                                Facebook
-                            </a>
-                        @endif
-                        @if ($siteSettings->instagram_url)
-                            <a href="{{ $siteSettings->instagram_url }}"
-                               target="_blank" rel="noopener noreferrer"
-                               class="btn-public-outline"
-                               aria-label="Instagram SD Negeri 1 Jatinom">
-                                <i class="fab fa-instagram me-2" aria-hidden="true"></i>
-                                Instagram
-                            </a>
-                        @endif
-                        @if ($siteSettings->youtube_url)
-                            <a href="{{ $siteSettings->youtube_url }}"
-                               target="_blank" rel="noopener noreferrer"
-                               class="btn-public-outline"
-                               aria-label="YouTube SD Negeri 1 Jatinom">
-                                <i class="fab fa-youtube me-2" aria-hidden="true"></i>
-                                YouTube
-                            </a>
-                        @endif
-                    </div>
-                </div>
+            <div class="content-header" style="border:0; padding-left:0; margin-bottom: 1.25rem;">
+                <h2 style="font-size: 1.4rem;">Media Sosial</h2>
+                <p class="mb-0">Ikuti kami di media sosial untuk informasi terbaru</p>
+            </div>
+            <div class="contact-social">
+                @if ($siteSettings->facebook_url)
+                    <a href="{{ $siteSettings->facebook_url }}"
+                       target="_blank" rel="noopener noreferrer"
+                       aria-label="Facebook {{ $siteSettings->school_name ?? 'SD Negeri 1 Jatinom' }}">
+                        <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                        Facebook
+                    </a>
+                @endif
+                @if ($siteSettings->instagram_url)
+                    <a href="{{ $siteSettings->instagram_url }}"
+                       target="_blank" rel="noopener noreferrer"
+                       aria-label="Instagram {{ $siteSettings->school_name ?? 'SD Negeri 1 Jatinom' }}">
+                        <i class="fab fa-instagram" aria-hidden="true"></i>
+                        Instagram
+                    </a>
+                @endif
+                @if ($siteSettings->youtube_url)
+                    <a href="{{ $siteSettings->youtube_url }}"
+                       target="_blank" rel="noopener noreferrer"
+                       aria-label="YouTube {{ $siteSettings->school_name ?? 'SD Negeri 1 Jatinom' }}">
+                        <i class="fab fa-youtube" aria-hidden="true"></i>
+                        YouTube
+                    </a>
+                @endif
             </div>
         </section>
     @endif

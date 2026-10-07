@@ -69,7 +69,7 @@
     @enderror
 </div>
 
-<x-admin.content-assistant-panel target="content" />
+<x-admin.content-assistant-panel target="content" titleTarget="title" />
 
 <div class="row">
     {{-- Status --}}

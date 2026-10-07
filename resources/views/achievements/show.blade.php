@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', $achievement->title . ' — Prestasi — SD Negeri 1 Jatinom')
+@section('title', $achievement->title . ' | Prestasi')
 @section('meta_description', $achievement->summary ?: 'Informasi prestasi ' . $achievement->title . ' di SD Negeri 1 Jatinom')
 @section('canonical', route('achievements.show', $achievement))
-@section('og_title', $achievement->title . ' — Prestasi — SD Negeri 1 Jatinom')
+@section('og_title', $achievement->title . ' | Prestasi')
 @section('og_description', $achievement->summary ?: 'Informasi prestasi ' . $achievement->title . ' di SD Negeri 1 Jatinom')
 @section('og_url', route('achievements.show', $achievement))
 

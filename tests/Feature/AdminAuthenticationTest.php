@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -222,14 +223,14 @@ class AdminAuthenticationTest extends TestCase
         $this->artisan('admin:create')
             ->expectsQuestion('Nama admin', 'Test Admin')
             ->expectsQuestion('Email admin', 'testadmin@example.com')
-            ->expectsQuestion('Kata sandi', 'secret123')
-            ->expectsQuestion('Konfirmasi kata sandi', 'secret123')
+            ->expectsQuestion('Kata sandi', 'SdnJatinom!2026')
+            ->expectsQuestion('Konfirmasi kata sandi', 'SdnJatinom!2026')
             ->assertExitCode(0);
 
         $user = User::where('email', 'testadmin@example.com')->first();
         $this->assertNotNull($user);
-        $this->assertNotEquals('secret123', $user->password);
-        $this->assertTrue(password_verify('secret123', $user->password));
+        $this->assertNotEquals('SdnJatinom!2026', $user->password);
+        $this->assertTrue(password_verify('SdnJatinom!2026', $user->password));
     }
 
     public function test_rate_limit_blocks_after_too_many_attempts(): void
@@ -255,17 +256,33 @@ class AdminAuthenticationTest extends TestCase
     {
         $this->app['env'] = 'production';
 
-        $this->seed();
+        // Invoke the seeder directly so Laravel's production confirmation
+        // prompt does not turn this regression test into an interactive test.
+        app(DatabaseSeeder::class)->run();
+
+        // Keep the application environment isolated for the remaining tests.
+        $this->app['env'] = 'testing';
 
         $this->assertCount(0, User::all());
     }
 
-    public function test_seeder_creates_admin_dummy_in_local_or_testing(): void
+    public function test_seeder_does_not_create_default_admin_in_local_or_testing(): void
     {
-        $this->seed();
+        app(DatabaseSeeder::class)->run();
 
-        $this->assertCount(1, User::all());
-        $this->assertEquals('admin@example.com', User::first()->email);
+        $this->assertCount(0, User::all());
+    }
+
+    public function test_admin_create_command_rejects_common_default_password(): void
+    {
+        $this->artisan('admin:create')
+            ->expectsQuestion('Nama admin', 'Unsafe Admin')
+            ->expectsQuestion('Email admin', 'unsafe@example.com')
+            ->expectsQuestion('Kata sandi', 'password')
+            ->expectsQuestion('Konfirmasi kata sandi', 'password')
+            ->expectsOutput('Gunakan kata sandi unik, bukan kata sandi bawaan atau umum.');
+
+        $this->assertDatabaseMissing('users', ['email' => 'unsafe@example.com']);
     }
 
     public function test_admin_create_command_creates_admin_when_none_exists(): void
@@ -273,15 +290,15 @@ class AdminAuthenticationTest extends TestCase
         $this->artisan('admin:create')
             ->expectsQuestion('Nama admin', 'New Admin')
             ->expectsQuestion('Email admin', 'newadmin@example.com')
-            ->expectsQuestion('Kata sandi', 'secret123')
-            ->expectsQuestion('Konfirmasi kata sandi', 'secret123')
+            ->expectsQuestion('Kata sandi', 'SdnJatinom!2026')
+            ->expectsQuestion('Konfirmasi kata sandi', 'SdnJatinom!2026')
             ->assertExitCode(0);
 
         $user = User::where('email', 'newadmin@example.com')->first();
         $this->assertNotNull($user);
         $this->assertTrue($user->is_active);
-        $this->assertNotEquals('secret123', $user->password);
-        $this->assertTrue(password_verify('secret123', $user->password));
+        $this->assertNotEquals('SdnJatinom!2026', $user->password);
+        $this->assertTrue(password_verify('SdnJatinom!2026', $user->password));
     }
 
     public function test_admin_create_command_does_not_create_second_active_admin(): void

@@ -10,6 +10,7 @@ The browser must never receive the API key.
 
 See `docs/30-ai-infrastructure.md` for the full infrastructure documentation.
 See `docs/31-ai-security-and-privacy.md` for security and privacy rules.
+See `docs/35-phase9-chatbot-foundations.md` for the PPDB and complaint chatbot foundations.
 
 ```text
 Browser
@@ -121,6 +122,20 @@ Question
 -> Ask model to answer only from context
 -> Return answer with source links
 ```
+
+Common navigation questions such as guru, PPDB, pengaduan, berita, agenda,
+fasilitas, prestasi, unduhan, galeri, and kontak also resolve to their official
+public pages even when the related CMS collection is still empty. If the AI
+provider is unavailable, these intents use a deterministic Indonesian response
+with the same official source link.
+
+Requests to start PPDB or submit a complaint are treated as deterministic tool
+intents. Natural phrases such as `ingin melakukan pendaftaran`, `ingin
+melaporkan masalah`, and `mau mengadu` bypass OpenRouter completely and switch
+the same chat panel into a whitelisted backend workflow. The panel menu contains
+Informasi Sekolah, Pendaftaran PPDB, and Pengaduan as conversation modes, not
+navigation links. Backend state, validation, sessions, confirmation, private
+file storage, and transactional actions remain authoritative.
 
 When information is missing:
 

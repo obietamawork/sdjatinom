@@ -6,7 +6,7 @@ These rules apply inside `app/Services/Media/`.
 - Use centralized presets from `config/media.php`.
 - Validate MIME, size, and dimensions.
 - Auto-orient before resizing.
-- Do not upscale smaller images.
+- Never reject an upload for being too small — upscale it to the profile minimum instead. Only downscale (never upscale) when capping to the profile maximum.
 - Encode content images to WebP.
 - Generate thumbnails.
 - Use random or UUID filenames.

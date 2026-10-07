@@ -96,6 +96,8 @@
     @enderror
 </div>
 
+<x-admin.content-assistant-panel target="description" titleTarget="title" />
+
 {{-- Existing file metadata --}}
 @if ($download)
     <div class="mb-3 p-3 bg-light rounded">

@@ -31,8 +31,8 @@ class AiManager
         // 1. Feature flag check
         $featureEnabled = config("ai.features.{$request->feature}", false);
 
-        $phase8Values = array_map(fn (AiFeature $f) => $f->value, AiFeature::phase8Features());
-        if (in_array($request->feature, $phase8Values, true) && ! $featureEnabled) {
+        $providerFeatureValues = array_map(fn (AiFeature $f) => $f->value, AiFeature::providerFeatures());
+        if (in_array($request->feature, $providerFeatureValues, true) && ! $featureEnabled) {
             if ($mode === 'throw') {
                 throw new \RuntimeException("AI feature '{$request->feature}' is disabled.");
             }
@@ -111,7 +111,11 @@ class AiManager
             $validationResult = $this->schemaValidator->validate($response->textOutput, $schema);
 
             if (! $validationResult->valid) {
-                $this->logUsage($request, $response, $elapsedMs);
+                $this->logUsage(
+                    $request,
+                    $this->asFailedResponse($response, AiErrorCategory::StructuredValidationFailed),
+                    $elapsedMs,
+                );
 
                 if ($mode === 'throw') {
                     throw new \RuntimeException('Structured output validation failed: '.($validationResult->error ?? 'unknown'));
@@ -139,7 +143,11 @@ class AiManager
             if (isset($validationResult->data['suggested_actions']) && is_array($validationResult->data['suggested_actions'])) {
                 $actionResult = $this->actionRegistry->validateActionList($validationResult->data['suggested_actions']);
                 if (! $actionResult['valid']) {
-                    $this->logUsage($request, $response, $elapsedMs);
+                    $this->logUsage(
+                        $request,
+                        $this->asFailedResponse($response, AiErrorCategory::StructuredValidationFailed),
+                        $elapsedMs,
+                    );
 
                     if ($mode === 'throw') {
                         throw new \RuntimeException('Action validation failed: '.($actionResult['error'] ?? 'unknown'));
@@ -153,7 +161,11 @@ class AiManager
                     if (($action['action'] ?? '') === 'open_public_page') {
                         $slug = $action['params']['slug'] ?? '';
                         if (! $this->actionRegistry->validatePublicPageSlug($slug)) {
-                            $this->logUsage($request, $response, $elapsedMs);
+                            $this->logUsage(
+                                $request,
+                                $this->asFailedResponse($response, AiErrorCategory::StructuredValidationFailed),
+                                $elapsedMs,
+                            );
 
                             if ($mode === 'throw') {
                                 throw new \RuntimeException("Invalid public page slug: {$slug}");
@@ -194,6 +206,24 @@ class AiManager
                 'error' => $e->getMessage(),
             ]);
         }
+    }
+
+    private function asFailedResponse(AiResponse $response, AiErrorCategory $category): AiResponse
+    {
+        return new AiResponse(
+            success: false,
+            textOutput: $response->textOutput,
+            structuredData: $response->structuredData,
+            model: $response->model,
+            provider: $response->provider,
+            usage: $response->usage,
+            finishReason: $response->finishReason,
+            requestId: $response->requestId,
+            errorCategory: $category->value,
+            fallbackUsed: $response->fallbackUsed,
+            resolvedModel: $response->resolvedModel ?? $response->model,
+            fallbackReason: $category->label(),
+        );
     }
 
     private function errorCategory(string $category): string

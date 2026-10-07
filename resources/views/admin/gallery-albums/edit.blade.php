@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Album Galeri — Admin')
+@section('title', 'Edit Album Galeri')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">

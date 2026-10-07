@@ -168,7 +168,7 @@ class MediaConfigurationTest extends TestCase
         $this->assertIsInt($maxInputPixels);
         $this->assertGreaterThanOrEqual(Config::get('media.max_width'), $maxInputW);
         $this->assertGreaterThanOrEqual(Config::get('media.max_height'), $maxInputH);
-        $this->assertLessThanOrEqual(12000000, $maxInputPixels);
+        $this->assertLessThanOrEqual(40000000, $maxInputPixels);
     }
 
     public function test_default_profile_exists(): void

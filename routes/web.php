@@ -1,7 +1,13 @@
 <?php
 
+use App\Http\Controllers\ComplaintChatbotFoundationController;
+use App\Http\Controllers\ComplaintChatEntryController;
+use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PpdbChatbotFoundationController;
+use App\Http\Controllers\PpdbChatEntryController;
+use App\Http\Controllers\PpdbController;
 use App\Http\Controllers\PublicAchievementController;
 use App\Http\Controllers\PublicAgendaController;
 use App\Http\Controllers\PublicAnnouncementController;
@@ -14,9 +20,18 @@ use App\Http\Controllers\PublicSchoolChatbotController;
 use App\Http\Controllers\PublicSearchController;
 use App\Http\Controllers\PublicStaffMemberController;
 use App\Http\Controllers\PublicVideoGalleryController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/kebijakan-privasi', fn () => view('privacy.index'))->name('privacy.index');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', function () {
+    $sitemap = route('sitemap');
+
+    return response("User-agent: *\nDisallow: /admin\nDisallow: /ppdb/lacak\nDisallow: /pengaduan/lacak\nSitemap: {$sitemap}\n", 200)
+        ->header('Content-Type', 'text/plain; charset=UTF-8');
+})->name('robots');
 
 // Public page route
 Route::get('/halaman/{page:slug}', [PublicPageController::class, 'show'])
@@ -71,9 +86,43 @@ Route::get('/unduhan/{download:slug}/file', [PublicDownloadController::class, 'f
 // Public contact route
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
 
+// Standard criticism, suggestion, and complaint workflow
+Route::prefix('pengaduan')->name('complaints.')->controller(ComplaintController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/kirim', 'create')->name('create');
+    Route::post('/kirim', 'store')->name('store');
+    Route::get('/berhasil', 'success')->name('success');
+    Route::get('/lacak', 'tracking')->name('tracking');
+    Route::post('/lacak', 'track')->middleware('throttle:10,1')->name('track');
+});
+
+// Standard PPDB workflow
+Route::prefix('ppdb')->name('ppdb.')->controller(PpdbController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/daftar', 'create')->name('create');
+    Route::post('/daftar', 'store')->name('store');
+    Route::get('/tinjau', 'review')->name('review');
+    Route::post('/kirim', 'submit')->name('submit');
+    Route::get('/berhasil', 'success')->name('success');
+    Route::get('/lacak', 'tracking')->name('tracking');
+    Route::post('/lacak', 'track')->middleware('throttle:10,1')->name('track');
+});
+
 // Public AI-assisted search and school information chatbot
 Route::get('/cari', PublicSearchController::class)->name('search.index');
 Route::post('/chatbot/sekolah', PublicSchoolChatbotController::class)->name('chatbot.school');
+Route::post('/chatbot/ppdb', PpdbChatbotFoundationController::class)
+    ->middleware('throttle:20,1')
+    ->name('chatbot.ppdb');
+Route::post('/chatbot/ppdb/isi', PpdbChatEntryController::class)
+    ->middleware('throttle:20,1')
+    ->name('chatbot.ppdb.entry');
+Route::post('/chatbot/pengaduan', ComplaintChatbotFoundationController::class)
+    ->middleware('throttle:20,1')
+    ->name('chatbot.complaint');
+Route::post('/chatbot/pengaduan/isi', ComplaintChatEntryController::class)
+    ->middleware('throttle:20,1')
+    ->name('chatbot.complaint.entry');
 
 // Public photo gallery routes
 Route::get('/galeri-foto', [PublicPhotoGalleryController::class, 'index'])

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Guru dan Staf — Admin')
+@section('title', 'Guru dan Staf')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -117,17 +117,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.staff-members.destroy', $member) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus profil «{{ $member->name }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus profil">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus profil"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-staff-{{ $member->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -151,4 +147,13 @@
             @endif
         </div>
     </div>
+
+    @foreach ($staffMembers as $member)
+        <x-admin.delete-modal
+            id="staff-{{ $member->id }}"
+            :route="route('admin.staff-members.destroy', $member)"
+            label="{{ $member->name }}"
+            noun="profil"
+        />
+    @endforeach
 @endsection

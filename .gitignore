@@ -24,3 +24,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+/graphify-out
+/resources/graphify-out
+/.playwright-mcp
+/WhatsApp Image*

@@ -23,6 +23,7 @@ Tabel `site_settings`:
 | `email` | string(255), nullable | Email resmi |
 | `office_hours` | string(255), nullable | Jam layanan |
 | `maps_url` | string(500), nullable | Google Maps |
+| `maps_embed_url` | string(1000), nullable | URL sematan Google Maps |
 | `facebook_url` | string(500), nullable | Facebook |
 | `instagram_url` | string(500), nullable | Instagram |
 | `youtube_url` | string(500), nullable | YouTube |
@@ -73,6 +74,7 @@ Tidak ada index, create, delete, atau public editing route.
 - Footer: alamat, kontak, social links, footer text, copyright.
 - Admin header: nama sekolah.
 - Public layout meta description.
+- Logo resmi tetap pada navbar, footer, panel admin, halaman masuk admin, dan ikon tab browser.
 
 ## Cara Menjalankan Test
 
@@ -84,9 +86,16 @@ docker compose exec -T app php artisan test --filter=SiteSettingTest
 docker compose exec -T app php artisan test
 ```
 
+## Identitas Visual
+
+Logo resmi berasal dari `public_html/images/logo-sdn1jatinom.jpeg` dengan ukuran asli
+617 x 736 piksel. Tampilan mempertahankan rasio gambar melalui dimensi intrinsik dan
+CSS responsif. Logo tidak diunggah melalui Site Settings agar identitas resmi tidak
+dapat diganti tanpa peninjauan kode.
+
 ## Hal yang Sengaja Belum Didukung
 
-- Logo atau favicon upload (Phase 3).
+- Logo atau favicon upload dinamis.
 - Multiple settings groups.
 - Arbitrary key-value pairs.
 - Public editing.

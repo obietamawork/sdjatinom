@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', $staffMember->name . ' — SD Negeri 1 Jatinom')
+@section('title', $staffMember->name)
 @section('meta_description', 'Profil ' . $staffMember->name . ', ' . $staffMember->position . ' di SD Negeri 1 Jatinom')
 @section('canonical', route('staff-members.show', $staffMember))
-@section('og_title', $staffMember->name . ' — SD Negeri 1 Jatinom')
+@section('og_title', $staffMember->name)
 @section('og_description', 'Profil ' . $staffMember->name . ', ' . $staffMember->position . ' di SD Negeri 1 Jatinom')
 @section('og_url', route('staff-members.show', $staffMember))
 

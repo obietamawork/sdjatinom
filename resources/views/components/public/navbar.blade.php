@@ -1,13 +1,11 @@
-<nav class="navbar navbar-expand-lg public-navbar sticky-top" aria-label="Navigasi utama">
+<nav class="navbar navbar-expand-xl public-navbar sticky-top" aria-label="Navigasi utama">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
             @php
                 $navSettings = app(\App\Services\Settings\SiteSettingService::class)->get();
                 $brandName = $navSettings->school_short_name ?: ($navSettings->school_name ?: 'SD Negeri 1 Jatinom');
             @endphp
-            <span class="navbar-brand__mark" aria-hidden="true">
-                <i class="fas fa-school"></i>
-            </span>
+            <x-brand-logo alt="" class="public-navbar__logo" />
             <span class="navbar-brand__copy">
                 <span>{{ $brandName }}</span>
                 @if ($navSettings->school_name && $navSettings->school_short_name !== $navSettings->school_name)
@@ -90,6 +88,20 @@
                         <li><a class="dropdown-item {{ request()->routeIs('photo-gallery.*') ? 'active' : '' }}" href="{{ route('photo-gallery.index') }}">Galeri Foto</a></li>
                         <li><a class="dropdown-item {{ request()->routeIs('video-gallery.*') ? 'active' : '' }}" href="{{ route('video-gallery.index') }}">Galeri Video</a></li>
                     </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('ppdb.*') ? 'active' : '' }}" href="{{ route('ppdb.index') }}">
+                        <i class="fas fa-user-graduate me-1" aria-hidden="true"></i>
+                        PPDB
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('complaints.*') ? 'active' : '' }}" href="{{ route('complaints.index') }}">
+                        <i class="fas fa-comment-dots me-1" aria-hidden="true"></i>
+                        Pengaduan
+                    </a>
                 </li>
 
                 {{-- Contact --}}

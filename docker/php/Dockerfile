@@ -50,6 +50,8 @@ COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
 
 # Copy OPcache development configuration
 COPY docker/php/conf.d/opcache-development.ini /usr/local/etc/php/conf.d/opcache-development.ini
+COPY docker/php/conf.d/security.ini /usr/local/etc/php/conf.d/security.ini
+COPY docker/php/conf.d/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
 # Copy custom entrypoint
 COPY docker/app-entrypoint.sh /usr/local/bin/app-entrypoint

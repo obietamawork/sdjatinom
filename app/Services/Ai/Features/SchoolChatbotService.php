@@ -4,6 +4,9 @@ namespace App\Services\Ai\Features;
 
 use App\Data\Ai\AiRequest;
 use App\Enums\AiFeature;
+use App\Enums\ComplaintChatEntryAction;
+use App\Enums\PpdbChatEntryAction;
+use App\Enums\PublicChatbotTool;
 use App\Services\Ai\AiManager;
 use Illuminate\Support\Str;
 
@@ -15,11 +18,22 @@ class SchoolChatbotService
     ) {}
 
     /**
-     * @return array{answer: string, sources: array<int, array<string, string>>, fallback_used: bool, fallback_reason?: string|null}
+     * @return array<string, mixed>
      */
     public function answer(string $question, ?string $sessionHash = null): array
     {
+        $navigationIntent = $this->retrieval->navigationIntent($question);
+        $directServiceIntent = $this->retrieval->directServiceIntent($question);
+
+        if ($directServiceIntent !== null) {
+            return $this->directServiceAnswer($directServiceIntent);
+        }
+
         if (! (bool) config('ai.features.grounded_retrieval', false)) {
+            if ($navigationIntent !== null) {
+                return $this->navigationFallback($navigationIntent, $question);
+            }
+
             return [
                 'answer' => 'Fitur bantuan AI sedang tidak diaktifkan.',
                 'sources' => [],
@@ -53,7 +67,7 @@ class SchoolChatbotService
 
         if (! $response->success) {
             return [
-                'answer' => $response->textOutput,
+                'answer' => $this->fallbackAnswer($navigationIntent) ?? $response->textOutput,
                 'sources' => $sourceLinksEnabled ? collect($sources)->map->toArray()->values()->all() : [],
                 'fallback_used' => true,
                 'fallback_reason' => $response->fallbackReason ?? $response->errorCategory,
@@ -61,6 +75,12 @@ class SchoolChatbotService
         }
 
         $answer = $response->structuredData['answer'] ?? $response->textOutput;
+
+        if ($navigationIntent !== null && $this->isUnavailableAnswer((string) $answer)) {
+            $answer = $this->fallbackAnswer($navigationIntent) ?? $answer;
+        }
+
+        $answer = $this->cleanAnswerFormatting((string) $answer);
 
         return [
             'answer' => trim((string) $answer),
@@ -70,12 +90,100 @@ class SchoolChatbotService
         ];
     }
 
+    /**
+     * @return array{answer: string, sources: array<int, array<string, string>>, fallback_used: bool, fallback_reason: string}
+     */
+    private function navigationFallback(string $intent, ?string $question = null): array
+    {
+        $sources = $this->retrieval->search($question ?? $intent);
+
+        return [
+            'answer' => $this->fallbackAnswer($intent) ?? 'Silakan gunakan menu informasi resmi sekolah.',
+            'sources' => config('ai.features.source_links', false)
+                ? collect($sources)->map->toArray()->values()->all()
+                : [],
+            'fallback_used' => true,
+            'fallback_reason' => 'grounded_retrieval_disabled',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function directServiceAnswer(string $intent): array
+    {
+        $workflow = match ($intent) {
+            'ppdb' => (bool) config('ai.features.ppdb_chatbot_foundation', false) ? [
+                'tool' => PublicChatbotTool::PpdbRegistration->value,
+                'action' => PpdbChatEntryAction::Start->value,
+            ] : null,
+            'complaint' => (bool) config('ai.features.complaint_chatbot_foundation', false) ? [
+                'tool' => PublicChatbotTool::ComplaintSubmission->value,
+                'action' => ComplaintChatEntryAction::Start->value,
+            ] : null,
+            default => null,
+        };
+
+        return [
+            'answer' => $workflow === null
+                ? 'Layanan percakapan ini sedang tidak aktif. Silakan gunakan formulir resmi sekolah.'
+                : match ($intent) {
+                    'ppdb' => 'Baik, saya akan memulai pengisian PPDB melalui chat. Setiap jawaban akan divalidasi oleh server dan tidak diserahkan kepada AI.',
+                    'complaint' => 'Baik, saya akan memulai pengaduan melalui chat. Tiket hanya dibuat setelah Anda meninjau dan mengonfirmasi laporan.',
+                },
+            'sources' => [],
+            'fallback_used' => false,
+            'fallback_reason' => null,
+            'workflow' => $workflow,
+        ];
+    }
+
+    private function fallbackAnswer(?string $intent): ?string
+    {
+        return match ($intent) {
+            'greeting' => 'Halo! Selamat datang di layanan informasi resmi SD Negeri 1 Jatinom. Ada yang bisa kami bantu?',
+            'staff' => 'Informasi guru dan staf dapat dilihat pada halaman Guru dan Staf resmi SD Negeri 1 Jatinom.',
+            'ppdb' => 'Saya dapat membantu pengisian PPDB melalui chat.',
+            'complaint' => 'Saya dapat membantu pengiriman pengaduan melalui chat.',
+            'news' => 'Berita dan artikel terbaru dapat dilihat pada halaman Berita resmi SD Negeri 1 Jatinom.',
+            'announcements' => 'Pengumuman resmi sekolah dapat dilihat pada halaman Pengumuman.',
+            'agenda' => 'Agenda dan jadwal kegiatan dapat dilihat pada halaman Agenda resmi sekolah.',
+            'facilities' => 'Informasi fasilitas sekolah dapat dilihat pada halaman Fasilitas.',
+            'achievements' => 'Informasi prestasi sekolah dapat dilihat pada halaman Prestasi.',
+            'downloads' => 'Dokumen publik sekolah dapat dilihat pada halaman Unduhan.',
+            'photo_gallery' => 'Dokumentasi foto sekolah dapat dilihat pada halaman Galeri Foto.',
+            'video_gallery' => 'Video resmi sekolah dapat dilihat pada halaman Galeri Video.',
+            'contact' => 'Informasi alamat dan kontak sekolah dapat dilihat pada halaman Kontak resmi SD Negeri 1 Jatinom.',
+            default => null,
+        };
+    }
+
+    private function isUnavailableAnswer(string $answer): bool
+    {
+        return Str::contains(Str::lower($answer), [
+            'belum tersedia',
+            'tidak tersedia',
+            'tidak ditemukan',
+            'tidak ada informasi',
+        ]);
+    }
+
+    private function cleanAnswerFormatting(string $answer): string
+    {
+        $answer = preg_replace('/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/u', '$1', $answer) ?? $answer;
+        $answer = str_replace(['**', '__'], '', $answer);
+
+        return trim(preg_replace('/^\s*[-*]\s+/m', '', $answer) ?? $answer);
+    }
+
     private function systemInstruction(): string
     {
         return implode("\n", [
             'Anda adalah asisten informasi resmi SD Negeri 1 Jatinom.',
             'Jawab dalam Bahasa Indonesia yang hangat, ringkas, dan profesional.',
             'Gunakan hanya konteks resmi yang diberikan aplikasi.',
+            'Jika konteks berisi tautan navigasi resmi, arahkan pengguna ke halaman tersebut dan jangan mengatakan informasi belum tersedia.',
+            'Jangan gunakan Markdown atau menulis URL di field answer; tautan resmi hanya dikirim melalui field sources.',
             'Jika konteks tidak cukup, katakan bahwa informasi belum tersedia di website sekolah.',
             'Jangan membuat data, jadwal, keputusan PPDB, atau status pengaduan.',
             'Balas hanya JSON valid sesuai schema.',

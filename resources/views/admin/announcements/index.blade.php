@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Pengumuman — Admin')
+@section('title', 'Pengumuman')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -128,17 +128,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.announcements.destroy', $announcement) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengumuman «{{ $announcement->title }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus pengumuman">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus pengumuman"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-announcement-{{ $announcement->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -173,4 +169,13 @@
             @endif
         </div>
     </div>
+
+    @foreach ($announcements as $announcement)
+        <x-admin.delete-modal
+            id="announcement-{{ $announcement->id }}"
+            :route="route('admin.announcements.destroy', $announcement)"
+            label="{{ $announcement->title }}"
+            noun="pengumuman"
+        />
+    @endforeach
 @endsection

@@ -63,39 +63,60 @@ Do not start a later phase unless the user explicitly requests it or all blockin
 - [x] Achievements.
 - [x] Downloads.
 - [x] Contact.
-- [ ] Responsive review (visual pending user approval).
-- [ ] Accessibility review (visual pending user approval).
+- [x] Responsive review (desktop, tablet, and narrow mobile layouts verified).
+- [x] Accessibility review (landmarks, heading order, image alternatives, and keyboard entry points verified).
 
-> Final responsive review, accessibility review, and visual acceptance are deferred to Phase 4C.
+> Final responsive review, accessibility review, and visual acceptance are recorded in `docs/36-phase4c-final-review.md`.
+
+## Phase 4C — Final UI Review
+
+- [x] Public layout visual review.
+- [x] Admin layout visual review.
+- [x] Responsive overflow and hero stacking review.
+- [x] Official school logo integration.
+- [x] Compact document titles and favicon integration.
+- [x] Site settings form completion review.
+- [x] Browser route sweep and accessibility smoke checks.
+
+> **Phase 4C selesai.**
+> Detail viewport, route, logo, title, and accessibility verification ada di `docs/36-phase4c-final-review.md`.
 
 ## Phase 5 — Standard PPDB
 
-- [ ] PPDB periods.
-- [ ] Public information page.
-- [ ] Registration form.
-- [ ] Server-side validation.
-- [ ] Draft support if approved.
-- [ ] Private document uploads.
-- [ ] Review screen.
-- [ ] Consent.
-- [ ] Explicit final submission.
-- [ ] Registration number.
-- [ ] Admin applicant management.
-- [ ] Status history.
-- [ ] Applicant browser print.
-- [ ] Recap browser print.
+- [x] PPDB periods.
+- [x] Public information page.
+- [x] Registration form.
+- [x] Server-side validation.
+- [x] Draft support if approved.
+- [x] Private document uploads.
+- [x] Review screen.
+- [x] Consent.
+- [x] Explicit final submission.
+- [x] Registration number.
+- [x] Admin applicant management.
+- [x] Status history.
+- [x] Applicant browser print.
+- [x] Recap browser print.
+- [x] Public status tracking with private tracking code.
+
+> **Phase 5 selesai.**
+> Alur PPDB standar, penyimpanan dokumen privat, pengelolaan admin, riwayat status, dan tampilan cetak berbasis browser sudah terimplementasi dan teruji.
 
 ## Phase 6 — Standard Complaints
 
-- [ ] Public information page.
-- [ ] Standard form.
-- [ ] Anonymous submission.
-- [ ] Optional contact details.
-- [ ] Ticket number.
-- [ ] Admin list and detail.
-- [ ] Status changes.
-- [ ] Follow-up history.
-- [ ] Private attachments if approved.
+- [x] Public information page.
+- [x] Standard form.
+- [x] Anonymous submission.
+- [x] Optional contact details.
+- [x] Ticket number.
+- [x] Admin list and detail.
+- [x] Status changes.
+- [x] Follow-up history.
+- [x] Private attachments if approved.
+- [x] Public status tracking with private tracking code.
+
+> **Phase 6 selesai.**
+> Alur kritik, saran, dan pengaduan standar, tiket, lampiran privat, pengelolaan admin, serta riwayat tindak lanjut sudah terimplementasi dan teruji.
 
 ## Phase 7 — Main AI Infrastructure
 
@@ -115,15 +136,15 @@ Do not start a later phase unless the user explicitly requests it or all blockin
 > **Phase 7 selesai.**
 > Live OpenRouter smoke test lulus menggunakan primary model.
 >
-> Phase 5 and Phase 6 are intentionally deferred by user instruction.
+> Phase 5 and Phase 6 are complete.
 >
 > Phase 7 and Phase 8 form the main AI track.
 >
-> Phase 5, Phase 6, and Phase 9 form the PPDB and complaint service track.
+> Phase 9 is complete as the final PPDB and complaint chatbot-foundation track.
 >
 > Phase 9 must not begin until the corresponding Phase 5 and Phase 6 workflows are complete.
 >
-> Final Phase 4 responsive, accessibility, public UI/UX, and admin UI/UX review are deferred until a stronger visual-review agent is used.
+> Final Phase 4 responsive, accessibility, public UI/UX, and admin UI/UX review are complete. See `docs/36-phase4c-final-review.md`.
 
 ## Phase 8 — Main AI Features
 
@@ -138,36 +159,69 @@ Do not start a later phase unless the user explicitly requests it or all blockin
 
 > **Phase 8 selesai.**
 > Chatbot informasi sekolah, retrieval konten resmi, tautan sumber, asisten konten admin, pencarian AI, fallback database, dan logging evaluasi melalui `ai_usage_logs` sudah terimplementasi dan teruji.
+> Menu percakapan terpadu dan routing tool deterministik untuk PPDB/pengaduan juga sudah teruji tanpa memanggil provider AI. PPDB dapat diselesaikan di chat sampai unggah dokumen privat, persetujuan, dan pengiriman; pengaduan sampai pembuatan tiket setelah konfirmasi.
 >
-> Phase 9 tetap belum dimulai karena Phase 5 dan Phase 6 masih ditunda.
+> Workflow standar Phase 5 dan Phase 6 sudah selesai; fondasi chatbot Phase 9 juga sudah selesai dan teruji.
 
 ## Phase 9 — Final Chatbot Foundations
 
 ### PPDB chatbot foundation
 
-- [ ] Feature flag.
-- [ ] Chat widget.
-- [ ] Conversation session.
-- [ ] FAQ responses.
-- [ ] Suggested actions.
-- [ ] Link to standard form.
-- [ ] State-machine contract.
-- [ ] Structured response schema.
-- [ ] Invalid-action rejection.
-- [ ] Fallback.
+- [x] Feature flag.
+- [x] Chat widget.
+- [x] Conversation session.
+- [x] FAQ responses.
+- [x] Suggested actions.
+- [x] Link to standard form.
+- [x] State-machine contract.
+- [x] Structured response schema.
+- [x] Invalid-action rejection.
+- [x] Fallback.
 
 ### Complaint chatbot foundation
 
-- [ ] Feature flag.
-- [ ] Chat widget.
-- [ ] Conversation session.
-- [ ] Process explanation.
-- [ ] Anonymous/contact choices.
-- [ ] Link to standard form.
-- [ ] State-machine contract.
-- [ ] Structured response schema.
-- [ ] Invalid-action rejection.
-- [ ] Fallback.
+- [x] Feature flag.
+- [x] Chat widget.
+- [x] Conversation session.
+- [x] Process explanation.
+- [x] Anonymous/contact choices.
+- [x] Safe transition from information mode to the complaint backend tool.
+- [x] State-machine contract.
+- [x] Structured response schema.
+- [x] Invalid-action rejection.
+- [x] Fallback.
+
+> **Phase 9 selesai.**
+> Kedua fondasi chatbot memiliki state machine milik backend, sesi terbatas dan teredaksi, respons terstruktur, whitelist aksi khusus fitur, pemilihan tool percakapan, rate limit, serta fallback non-AI. Detail implementasi dan verifikasi ada di `docs/35-phase9-chatbot-foundations.md`.
+
+## Phase 10 — Guided PPDB Chat Entry
+
+- [x] Dedicated PPDB entry endpoint and feature-safe action whitelist.
+- [x] One-field-at-a-time backend validation.
+- [x] Server-session draft state without AI identity parsing.
+- [x] Masked review and explicit confirmation.
+- [x] Sequential private document upload inside the conversation panel.
+- [x] Consent and a separate explicit final-submission action.
+- [x] Registration number and private tracking token after successful submission.
+- [x] No AI admission decision or direct AI database write.
+
+> **Phase 10 selesai.** Pengisian data, unggah dokumen privat, review, consent,
+> dan final submit dapat diselesaikan melalui chatbot global. Seluruh mutasi tetap
+> dijalankan oleh action backend tervalidasi setelah konfirmasi pengguna; AI tidak
+> menerima data pribadi atau memutuskan penerimaan.
+
+## Phase 11 — Guided Complaint Chat Submission
+
+- [x] Dedicated complaint-entry endpoint and action whitelist.
+- [x] Anonymous or identified report choice enforced by the backend.
+- [x] One-field-at-a-time validation without an AI model call.
+- [x] Server-session working data and explicit review confirmation.
+- [x] Existing transactional ticket, tracking, history, and email workflow reused.
+- [x] No chat attachment, automatic status change, guilt decision, or outside contact.
+
+> **Phase 11 selesai.** Tiket pengaduan hanya dibuat setelah pengguna memilih
+> konfirmasi eksplisit. Lampiran tetap memakai formulir standar dan keputusan
+> tindak lanjut tetap menjadi kewenangan admin sekolah.
 
 ## Phase Completion Rule
 
@@ -179,3 +233,24 @@ A phase is complete only when:
 - Documentation reflects implementation.
 - No critical security issue remains.
 - The user has not requested deferred work within the phase.
+
+## Post-roadmap Release Hardening
+
+- [x] Composer security advisories resolved.
+- [x] Resend SMTP notification flow for PPDB and identified complaints.
+- [x] Email failure fallback that does not roll back core submissions or status changes.
+- [x] Verified baseline site settings and core-page drafts initialized idempotently.
+- [x] PPDB and complaint chatbot feature flags enabled.
+- [x] Production environment template added without secrets.
+- [x] Shared-hosting deployment audit command added.
+- [x] HTTPS enforcement and browser security headers added.
+- [x] Localized production error pages added.
+- [x] Admin profile management and Resend password recovery added.
+- [x] AI usage audit dashboard added without prompt, response, or session content.
+- [x] Privacy page, canonical URLs, robots, sitemap, and valid favicon added.
+- [x] Guarded data-retention mechanism added without invented default durations.
+- [x] Backup, restore, rollback, deployment, and incident runbook added.
+
+Live production delivery still requires the real HTTPS domain, Resend API key,
+verified sender domain/address, and production database credentials. These values
+must be placed directly in the server `.env`, never committed to the repository.

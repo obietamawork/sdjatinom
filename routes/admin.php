@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\AchievementController;
+use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AgendaController;
 use App\Http\Controllers\Admin\AiContentAssistantController;
+use App\Http\Controllers\Admin\AiUsageLogController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\FacilityController;
@@ -14,7 +17,10 @@ use App\Http\Controllers\Admin\GalleryPhotoController;
 use App\Http\Controllers\Admin\GalleryVideoController;
 use App\Http\Controllers\Admin\HeroSlideController;
 use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\PasswordResetController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\PpdbApplicantController;
+use App\Http\Controllers\Admin\PpdbPeriodController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\StaffMemberController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +42,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('login');
         Route::post('login', [AuthController::class, 'store'])
             ->name('login.store');
+        Route::get('lupa-kata-sandi', [PasswordResetController::class, 'requestForm'])
+            ->name('password.request');
+        Route::post('lupa-kata-sandi', [PasswordResetController::class, 'sendResetLink'])
+            ->middleware('throttle:3,1')
+            ->name('password.email');
+        Route::get('reset-kata-sandi/{token}', [PasswordResetController::class, 'resetForm'])
+            ->name('password.reset');
+        Route::post('reset-kata-sandi', [PasswordResetController::class, 'reset'])
+            ->middleware('throttle:5,1')
+            ->name('password.update');
     });
 
     // Authenticated routes
@@ -46,8 +62,40 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])
             ->name('dashboard');
 
+        Route::get('profile', [AdminProfileController::class, 'edit'])
+            ->name('profile.edit');
+        Route::put('profile', [AdminProfileController::class, 'update'])
+            ->name('profile.update');
+
         Route::post('ai/content-assistant', AiContentAssistantController::class)
             ->name('ai.content-assistant');
+        Route::get('ai/usage', [AiUsageLogController::class, 'index'])
+            ->name('ai-usage.index');
+
+        Route::prefix('ppdb')->name('ppdb.')->group(function () {
+            Route::resource('periods', PpdbPeriodController::class)->except('show');
+
+            Route::get('recap/print', [PpdbApplicantController::class, 'printRecap'])
+                ->name('recap.print');
+            Route::get('applicants', [PpdbApplicantController::class, 'index'])
+                ->name('applicants.index');
+            Route::get('applicants/{applicant}', [PpdbApplicantController::class, 'show'])
+                ->name('applicants.show');
+            Route::patch('applicants/{applicant}/status', [PpdbApplicantController::class, 'updateStatus'])
+                ->name('applicants.status.update');
+            Route::get('applicants/{applicant}/documents/{document}', [PpdbApplicantController::class, 'downloadDocument'])
+                ->name('applicants.documents.download');
+            Route::get('applicants/{applicant}/print', [PpdbApplicantController::class, 'printApplicant'])
+                ->name('applicants.print');
+        });
+
+        Route::prefix('complaints')->name('complaints.')->controller(ComplaintController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{ticket}', 'show')->name('show');
+            Route::patch('/{ticket}/status', 'updateStatus')->name('status.update');
+            Route::post('/{ticket}/follow-ups', 'storeFollowUp')->name('follow-ups.store');
+            Route::get('/{ticket}/attachment', 'downloadAttachment')->name('attachment.download');
+        });
 
         // Pages CMS
         Route::resource('pages', PageController::class)

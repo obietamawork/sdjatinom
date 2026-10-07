@@ -9,17 +9,18 @@ use Illuminate\Support\Str;
 
 class ContentAssistantService
 {
+    /**
+     * 'improve' is the single general-purpose action surfaced as the main
+     * "Rekomendasi AI" button (ejaan + tata bahasa + kejelasan sekaligus,
+     * dengan fakta ambigu/data pribadi otomatis ditandai di warnings).
+     * The remaining actions are field-specific and surfaced as small
+     * secondary buttons next to their own field (title/meta/alt text),
+     * not as a dropdown of near-duplicate choices.
+     */
     public const ACTIONS = [
-        'correct_spelling',
-        'improve_grammar',
-        'make_formal',
-        'simplify',
-        'summarize',
-        'expand',
+        'improve',
         'suggest_titles',
         'meta_description',
-        'flag_ambiguous_facts',
-        'flag_personal_data',
         'suggest_alt_text',
     ];
 
@@ -27,16 +28,9 @@ class ContentAssistantService
      * @var array<string, string>
      */
     private const LABELS = [
-        'correct_spelling' => 'Perbaiki ejaan',
-        'improve_grammar' => 'Rapikan tata bahasa',
-        'make_formal' => 'Buat lebih formal',
-        'simplify' => 'Sederhanakan',
-        'summarize' => 'Ringkas',
-        'expand' => 'Kembangkan',
+        'improve' => 'Rekomendasi AI',
         'suggest_titles' => 'Sarankan judul',
         'meta_description' => 'Buat meta description',
-        'flag_ambiguous_facts' => 'Tandai fakta ambigu',
-        'flag_personal_data' => 'Tandai data pribadi',
         'suggest_alt_text' => 'Sarankan alt text',
     ];
 
@@ -52,6 +46,7 @@ class ContentAssistantService
             userContent: Str::limit($text, 6000, ''),
             systemInstruction: $this->systemInstruction($action),
             schema: $this->schema(),
+            model: config('ai.models.content_assistant') ?: null,
             metadata: [
                 'session_hash' => $sessionHash,
                 'assistant_action' => $action,
@@ -102,15 +97,35 @@ class ContentAssistantService
 
     private function systemInstruction(string $action): string
     {
-        $label = self::LABELS[$action] ?? 'Bantu perbaiki konten';
+        $taskLines = match ($action) {
+            'improve' => [
+                'Tugas: berikan satu rekomendasi perbaikan menyeluruh untuk teks ini sekaligus —',
+                'perbaiki ejaan, rapikan tata bahasa, buat nada lebih formal dan sopan, dan sederhanakan',
+                'kalimat yang bertele-tele — tanpa mengubah fakta atau maksud aslinya.',
+            ],
+            'suggest_titles' => [
+                'Tugas: sarankan 3 alternatif judul singkat yang menarik dan sesuai isi teks.',
+                'Tuliskan sebagai daftar bernomor (1., 2., 3.) di dalam suggested_text.',
+            ],
+            'meta_description' => [
+                'Tugas: buat satu meta description ringkas (maksimal 155 karakter) yang merangkum isi',
+                'teks untuk hasil pencarian, dalam satu kalimat utuh.',
+            ],
+            'suggest_alt_text' => [
+                'Tugas: sarankan satu teks alternatif (alt text) gambar yang singkat dan deskriptif,',
+                'berdasarkan konteks isi teks yang diberikan (bukan menebak isi file gambar).',
+            ],
+            default => ['Tugas: bantu perbaiki konten.'],
+        };
 
         return implode("\n", [
             'Anda adalah asisten editorial CMS SD Negeri 1 Jatinom.',
-            "Tugas: {$label}.",
+            ...$taskLines,
             'Bahasa utama adalah Bahasa Indonesia yang ramah, resmi, dan mudah dipahami orang tua siswa.',
             'Jangan menambahkan fakta spesifik yang tidak ada pada teks asli.',
             'Jangan menerbitkan, menyimpan, atau mengubah status konten.',
-            'Jika ada data pribadi atau fakta ambigu, tuliskan di warnings.',
+            'Selalu periksa apakah teks memuat data pribadi (NIK, nomor telepon pribadi, alamat rumah',
+            'individu) atau fakta yang ambigu/tidak jelas sumbernya, dan tuliskan di warnings jika ada.',
             'Balas hanya JSON valid sesuai schema.',
         ]);
     }

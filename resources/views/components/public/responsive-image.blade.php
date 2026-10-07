@@ -76,6 +76,7 @@
             loading="{{ $loading }}"
             fetchpriority="{{ $fetchPriority }}"
             @if ($sizes) sizes="{{ $sizes }}" @endif
+            {{ $attributes }}
             onerror="this.style.display='none'"
         >
     </picture>
@@ -89,6 +90,7 @@
         loading="{{ $loading }}"
         fetchpriority="{{ $fetchPriority }}"
         @if ($sizes) sizes="{{ $sizes }}" @endif
+        {{ $attributes }}
         onerror="this.style.display='none'"
     >
 @endif

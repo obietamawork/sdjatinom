@@ -94,6 +94,8 @@ class HomepageService
      */
     private function getUpcomingAgendas()
     {
+        $now = now();
+
         return Agenda::with('author')
             ->published()
             ->where(function ($q) {
@@ -106,7 +108,7 @@ class HomepageService
                             });
                     });
             })
-            ->orderByRaw('CASE WHEN starts_at <= NOW() THEN 0 ELSE 1 END')
+            ->orderByRaw('CASE WHEN starts_at <= ? THEN 0 ELSE 1 END', [$now])
             ->orderBy('starts_at', 'asc')
             ->take(3)
             ->get();

@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $galleryAlbum->title . ' — Galeri Foto — ' . config('app.name'))
+@section('title', $galleryAlbum->title . ' | Galeri Foto')
 @section('meta_description', $galleryAlbum->description ?? 'Galeri foto ' . $galleryAlbum->title)
 
 @section('content')

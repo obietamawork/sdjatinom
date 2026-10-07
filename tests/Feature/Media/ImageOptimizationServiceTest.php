@@ -4,6 +4,7 @@ namespace Tests\Feature\Media;
 
 use App\Exceptions\ImageProcessingException;
 use App\Services\Media\ImageOptimizationService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 use Tests\Fixtures\ImageFixture;
@@ -57,6 +58,29 @@ class ImageOptimizationServiceTest extends TestCase
         $this->assertNotNull($result);
         $this->assertEquals('image/webp', $result->mimeType);
         Storage::disk('public')->assertExists($result->path);
+    }
+
+    public function test_twelve_megapixel_phone_photo_over_old_two_mb_limit_is_accepted(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'phone_').'.jpg';
+        $image = imagecreatetruecolor(4032, 3024);
+        for ($y = 0; $y < 3024; $y += 6) {
+            for ($x = 0; $x < 4032; $x += 6) {
+                imagefilledrectangle($image, $x, $y, $x + 5, $y + 5, imagecolorallocate($image, ($x + $y) % 256, mt_rand(0, 255), mt_rand(0, 255)));
+            }
+        }
+        imagejpeg($image, $path, 85);
+        imagedestroy($image);
+
+        $this->assertGreaterThan(2 * 1024 * 1024, filesize($path));
+
+        $file = new UploadedFile($path, 'IMG_0001.jpg', 'image/jpeg', null, true);
+        $result = $this->service->process($file);
+
+        $this->assertEquals('image/webp', $result->mimeType);
+        Storage::disk('public')->assertExists($result->path);
+
+        @unlink($path);
     }
 
     // ================================================================
@@ -443,11 +467,39 @@ class ImageOptimizationServiceTest extends TestCase
     // Minimum Dimensions
     // ================================================================
 
-    public function test_image_below_minimum_dimensions_is_rejected(): void
+    public function test_image_below_minimum_dimensions_is_upscaled_not_rejected(): void
     {
-        $this->expectException(ImageProcessingException::class);
+        $minW = Config::get('media.minimum_width');
+        $minH = Config::get('media.minimum_height');
 
-        $this->service->process(ImageFixture::jpeg(100, 100));
+        // A tiny 100×100 image must never be rejected — it should be scaled up
+        // to meet the configured minimum instead.
+        $result = $this->service->process(ImageFixture::jpeg(100, 100));
+
+        $this->assertNotNull($result);
+        $this->assertGreaterThanOrEqual($minW, $result->width);
+        $this->assertGreaterThanOrEqual($minH, $result->height);
+        Storage::disk('public')->assertExists($result->path);
+    }
+
+    public function test_upscaled_image_preserves_aspect_ratio(): void
+    {
+        // 100×50 is 2:1. Upscaling to meet the minimum must keep that ratio.
+        $result = $this->service->process(ImageFixture::jpeg(100, 50));
+
+        $ratio = round($result->width / $result->height, 2);
+        $this->assertEquals(2.0, $ratio);
+    }
+
+    public function test_image_meeting_minimum_is_not_altered_by_upscaling(): void
+    {
+        $minW = Config::get('media.minimum_width');
+        $minH = Config::get('media.minimum_height');
+
+        $result = $this->service->process(ImageFixture::jpeg($minW, $minH));
+
+        $this->assertEquals($minW, $result->width);
+        $this->assertEquals($minH, $result->height);
     }
 
     public function test_image_exceeding_safe_input_dimensions_is_rejected_before_processing(): void

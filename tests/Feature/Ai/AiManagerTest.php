@@ -182,6 +182,30 @@ class AiManagerTest extends TestCase
         ]);
     }
 
+    public function test_invalid_structured_output_is_logged_as_error(): void
+    {
+        Config::set('ai.features.school_chatbot', true);
+        $this->fake->queueInvalidJson('test-model');
+
+        $request = new AiRequest(
+            feature: 'school_chatbot',
+            userContent: 'Test',
+            schema: [
+                'fields' => ['answer' => 'string'],
+                'required' => ['answer'],
+            ],
+        );
+
+        $response = $this->manager->generate($request);
+
+        $this->assertFalse($response->success);
+        $this->assertDatabaseHas('ai_usage_logs', [
+            'feature' => 'school_chatbot',
+            'status' => 'error',
+            'error_category' => 'structured_validation_failed',
+        ]);
+    }
+
     public function test_fallback_flag_true_on_failure(): void
     {
         Config::set('ai.features.school_chatbot', true);

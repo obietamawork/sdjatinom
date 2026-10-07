@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', $facility->name . ' — Fasilitas — SD Negeri 1 Jatinom')
+@section('title', $facility->name . ' | Fasilitas')
 @section('meta_description', $facility->summary ?: 'Informasi ' . $facility->name . ' di SD Negeri 1 Jatinom')
 @section('canonical', route('facilities.show', $facility))
-@section('og_title', $facility->name . ' — Fasilitas — SD Negeri 1 Jatinom')
+@section('og_title', $facility->name . ' | Fasilitas')
 @section('og_description', $facility->summary ?: 'Informasi ' . $facility->name . ' di SD Negeri 1 Jatinom')
 @section('og_url', route('facilities.show', $facility))
 

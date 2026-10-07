@@ -23,6 +23,8 @@ class PublicAgendaController extends Controller
                 ->pastOrdered()
                 ->paginate(12);
         } else {
+            $now = now();
+
             // Upcoming tab: ongoing (top) then upcoming, nearest first
             $agendas = Agenda::with('author')
                 ->published()
@@ -36,7 +38,7 @@ class PublicAgendaController extends Controller
                                 });
                         });
                 })
-                ->orderByRaw('CASE WHEN starts_at <= NOW() THEN 0 ELSE 1 END')
+                ->orderByRaw('CASE WHEN starts_at <= ? THEN 0 ELSE 1 END', [$now])
                 ->orderBy('starts_at', 'asc')
                 ->orderBy('id', 'asc')
                 ->paginate(12);

@@ -273,7 +273,7 @@ All CMS content images must:
 
 - Be validated by MIME type.
 - Be auto-oriented.
-- Be resized without upscaling.
+- Be resized to fit the target profile — downscaled if larger than the maximum, upscaled if smaller than the minimum. Uploads are never rejected for being too small; the system adjusts the image instead.
 - Be converted to WebP.
 - Generate a thumbnail.
 - Use a random or UUID filename.
@@ -383,14 +383,16 @@ Read `docs/07-ai-integration.md` and `app/Services/Ai/AGENTS.md`.
 
 ## UI and Design Rules
 
-The official visual direction is:
+The official visual direction ("Buku Tulis" — ink, paper, and the exercise-book
+margin rule as the signature structural device):
 
-- Warm Terracotta.
-- Plum.
-- Muted Gold.
-- Warm Cream.
-- Charcoal Brown.
-- Dusty Violet accents.
+- Ink Navy (headings, nav, admin chrome).
+- Margin Red (single signature accent — CTAs, rules, active states).
+- Brass (achievements/official marks only).
+- Paper / Paper Raised (backgrounds and surfaces).
+- Sharp geometry (2px radius), bordered rather than shadowed.
+
+See `docs/03-design-system.md` for the full token list and component rules.
 
 The design must be:
 

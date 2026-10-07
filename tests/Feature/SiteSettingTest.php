@@ -6,6 +6,8 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use stdClass;
 use Tests\TestCase;
 
 class SiteSettingTest extends TestCase
@@ -237,10 +239,39 @@ class SiteSettingTest extends TestCase
         $response->assertSee('Footer Test School');
     }
 
+    public function test_official_logo_and_compact_title_are_used_on_public_pages(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->put(route('admin.site-settings.update'), [
+            'school_name' => 'SD Negeri 1 Jatinom',
+            'school_short_name' => 'SDN 1 Jatinom',
+        ]);
+
+        $response = $this->get(route('contact.index'));
+
+        $response->assertOk()
+            ->assertSee('images/logo-sdn1jatinom.jpeg')
+            ->assertSee('<title>Kontak | SDN 1 Jatinom</title>', escape: false)
+            ->assertDontSee('<title>Kontak —', escape: false);
+    }
+
+    public function test_official_logo_and_compact_title_are_used_on_admin_pages(): void
+    {
+        $response = $this->actingAs($this->admin())
+            ->get(route('admin.site-settings.edit'));
+
+        $response->assertOk()
+            ->assertSee('Logo Resmi Sekolah')
+            ->assertSee('images/logo-sdn1jatinom.jpeg')
+            ->assertSee('<title>Pengaturan Situs | Admin</title>', escape: false);
+    }
+
     public function test_fallback_works_when_no_row_exists(): void
     {
         $response = $this->get(route('home'));
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('<title>SDN 1 Jatinom</title>', escape: false);
     }
 
     public function test_cache_is_cleared_after_update(): void
@@ -260,6 +291,21 @@ class SiteSettingTest extends TestCase
 
         $response = $this->get(route('home'));
         $response->assertSee('After Cache');
+    }
+
+    public function test_invalid_legacy_cached_model_is_repaired_as_scalar_attributes(): void
+    {
+        SiteSetting::query()->create([
+            'setting_key' => 'main',
+            'school_name' => 'SD Negeri 1 Jatinom',
+            'school_short_name' => 'SDN 1 Jatinom',
+        ]);
+        Cache::put('site_settings_main', new stdClass, 60);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk()->assertSee('SDN 1 Jatinom');
+        $this->assertIsArray(Cache::get('site_settings_main'));
     }
 
     public function test_footer_output_is_escaped(): void
@@ -288,7 +334,12 @@ class SiteSettingTest extends TestCase
         $response = $this->get(route('admin.site-settings.edit'));
 
         $response->assertDontSee('type="file"');
-        $response->assertDontSee('logo');
+        // Note: a blanket assertDontSee('logo') would false-positive on unrelated
+        // words like "logout" (the admin topbar's sign-out link). Assert instead
+        // that there is no logo-specific form field or upload control.
+        $response->assertDontSee('name="logo"', escape: false);
+        $response->assertDontSee('id="logo"', escape: false);
+        $response->assertDontSee('Unggah Logo');
     }
 
     public function test_no_delete_route(): void

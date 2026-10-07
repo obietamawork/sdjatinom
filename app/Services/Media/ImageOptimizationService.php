@@ -41,6 +41,7 @@ class ImageOptimizationService
     public function process(UploadedFile $file, string $subdirectory = 'general'): OptimizedImage
     {
         $this->validateFile($file);
+        $this->ensureDecodeMemory();
 
         $disk = $this->config['disk'];
         $baseDir = $this->config['base_directory'];
@@ -61,13 +62,9 @@ class ImageOptimizationService
             // Auto-orient based on EXIF metadata
             $image->orient();
 
-            $inputWidth = $image->width();
-            $inputHeight = $image->height();
-
-            // Validate minimum dimensions
-            $this->validateMinimumDimensions($inputWidth, $inputHeight);
-
-            // Resize main image without upscaling
+            // Resize main image: upscale first if smaller than the profile minimum
+            // (never reject a small photo — adjust it instead), then cap to maximum.
+            $image = $this->upscaleToMeetMinimum($image);
             $mainImage = $this->resizeToFit($image, $this->profile['main']['max_width'], $this->profile['main']['max_height']);
 
             // Encode to WebP (strips metadata via re-encode)
@@ -239,6 +236,38 @@ class ImageOptimizationService
     }
 
     /**
+     * Best-effort raise of the memory limit so large phone photos can be decoded.
+     * Hosts that forbid ini_set simply keep their own limit.
+     */
+    private function ensureDecodeMemory(): void
+    {
+        $target = 512 * 1024 * 1024;
+        $current = $this->memoryLimitBytes();
+
+        if ($current !== -1 && $current < $target) {
+            @ini_set('memory_limit', '512M');
+        }
+    }
+
+    private function memoryLimitBytes(): int
+    {
+        $raw = trim((string) ini_get('memory_limit'));
+
+        if ($raw === '' || $raw === '-1') {
+            return -1;
+        }
+
+        $value = (int) $raw;
+
+        return match (strtolower(substr($raw, -1))) {
+            'g' => $value * 1024 ** 3,
+            'm' => $value * 1024 ** 2,
+            'k' => $value * 1024,
+            default => $value,
+        };
+    }
+
+    /**
      * Validate dimensions before GD decodes the full image into memory.
      *
      * @throws ImageProcessingException
@@ -267,25 +296,37 @@ class ImageOptimizationService
     }
 
     /**
-     * Validate minimum dimensions.
-     *
-     * @throws ImageProcessingException
+     * Upscale an image that is smaller than the profile's minimum dimensions,
+     * so a small photo is adjusted to fit rather than rejected outright.
+     * No-op when no minimum is configured or the image already meets it.
      */
-    private function validateMinimumDimensions(int $width, int $height): void
+    private function upscaleToMeetMinimum(ImageInterface $image): ImageInterface
     {
-        $minW = $this->profile['minimum_width'] ?? $this->config['minimum_width'];
-        $minH = $this->profile['minimum_height'] ?? $this->config['minimum_height'];
+        $minW = $this->profile['minimum_width'] ?? $this->config['minimum_width'] ?? null;
+        $minH = $this->profile['minimum_height'] ?? $this->config['minimum_height'] ?? null;
 
-        if ($width < $minW || $height < $minH) {
-            throw new ImageProcessingException(
-                "Dimensi gambar terlalu kecil. Minimal {$minW}×{$minH} piksel."
-            );
+        if (! $minW || ! $minH) {
+            return $image;
         }
+
+        $width = $image->width();
+        $height = $image->height();
+
+        if ($width >= $minW && $height >= $minH) {
+            return $image;
+        }
+
+        $ratio = max($minW / $width, $minH / $height);
+
+        $newWidth = (int) round($width * $ratio);
+        $newHeight = (int) round($height * $ratio);
+
+        return $image->scale(width: $newWidth, height: $newHeight);
     }
 
     /**
      * Resize an image to fit within the given dimensions while maintaining aspect ratio.
-     * Never upscale.
+     * Only downscales — upscaling (when needed) already happened in upscaleToMeetMinimum().
      */
     private function resizeToFit(ImageInterface $image, int $maxWidth, int $maxHeight): ImageInterface
     {
@@ -298,8 +339,6 @@ class ImageOptimizationService
         }
 
         $ratio = min($maxWidth / $width, $maxHeight / $height);
-
-        // Do not upscale
         $ratio = min($ratio, 1.0);
 
         $newWidth = (int) round($width * $ratio);
@@ -309,27 +348,17 @@ class ImageOptimizationService
     }
 
     /**
-     * Generate a thumbnail with center crop.
-     * Does not upscale.
+     * Generate a thumbnail with center crop, scaling up first if the source
+     * is smaller than the thumbnail so every image gets a properly filled,
+     * correctly cropped thumbnail instead of a small leftover original.
      */
     private function generateThumbnail(ImageInterface $image): ImageInterface
     {
         $thumbWidth = $this->profile['thumbnail']['width'] ?? $this->config['thumbnail_width'];
         $thumbHeight = $this->profile['thumbnail']['height'] ?? $this->config['thumbnail_height'];
 
-        $width = $image->width();
-        $height = $image->height();
-
-        // If the image is smaller than the thumbnail in both dimensions, don't upscale
-        if ($width <= $thumbWidth && $height <= $thumbHeight) {
-            // Just return the image as-is (no upscale, no crop)
-            return $image;
-        }
-
-        // Cover: scale to cover the thumbnail area, then center crop
-        $image = $image->cover($thumbWidth, $thumbHeight, 'center');
-
-        return $image;
+        // Cover: scale (up or down) to cover the thumbnail area, then center crop
+        return $image->cover($thumbWidth, $thumbHeight, 'center');
     }
 
     /**

@@ -1,5 +1,11 @@
 # PPDB
 
+## Implementation Status
+
+The standard PPDB flow in Phase 5 and the chatbot foundation in Phase 9 are complete.
+
+Implementation details and verification results are documented in `docs/33-standard-ppdb.md` and `docs/35-phase9-chatbot-foundations.md`.
+
 ## Two Flows
 
 ### Flow A — Standard form
@@ -19,7 +25,7 @@ Information page
 
 ### Flow B — Chatbot foundation
 
-This is implemented only in the final roadmap phase.
+This foundation is implemented in the final roadmap phase.
 
 The initial chatbot:
 
@@ -30,7 +36,12 @@ The initial chatbot:
 - Links to the standard form.
 - Has conversation state and fallback.
 
-It does not yet collect the full application.
+The global school chatbot provides a PPDB conversation mode. It collects the
+validated personal fields one at a time in the server session, requires an
+explicit confirmation before creating a private draft, uploads the two required
+documents directly to private storage, presents the consent statement, and uses
+the existing transactional submit action only after explicit final consent.
+Documents never enter the AI provider request.
 
 ## Standard Features
 
@@ -47,6 +58,13 @@ It does not yet collect the full application.
 - Admin list and detail.
 - Status and status history.
 - Browser print views.
+- Optional Resend email confirmation when a valid guardian email is provided.
+- Resend status-update email after an admin changes the application status.
+
+Submission email contains only the registration number, one-time visible tracking
+code, and tracking link. Status email contains only the registration number,
+status label, and tracking link. Student identity, NIK, address, and uploaded
+documents are never included in email.
 
 ## Statuses
 
@@ -179,9 +197,9 @@ Hubungi Sekolah
 
 All model-suggested actions are mapped through a backend whitelist.
 
-## Future Conversational Safety
+## Conversational Submission Safety
 
-When full conversational entry is developed:
+The completed conversational entry follows these rules:
 
 - Backend owns the state.
 - Backend selects the field.
@@ -190,3 +208,9 @@ When full conversational entry is developed:
 - Users confirm values.
 - Final submission uses a normal backend action.
 - No SQL or dynamic database column names come from the model.
+
+The implementation does not call the LLM for
+identity-field parsing, masks sensitive values in the review response, validates
+each uploaded document and stores it outside `public_html`, and does not create
+a submitted application or consent record until the explicit chat submission
+action invokes the normal backend submit workflow.

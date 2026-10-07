@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\AiErrorCategory;
+use App\Enums\AiFeature;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -46,6 +48,20 @@ class AiUsageLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function featureLabel(): string
+    {
+        return AiFeature::tryFrom($this->feature)?->label() ?? $this->feature;
+    }
+
+    public function errorLabel(): ?string
+    {
+        if ($this->error_category === null) {
+            return null;
+        }
+
+        return AiErrorCategory::tryFrom($this->error_category)?->label() ?? $this->error_category;
     }
 
     /**

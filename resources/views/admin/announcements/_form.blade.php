@@ -77,6 +77,8 @@
     @enderror
 </div>
 
+<x-admin.content-assistant-panel target="content" titleTarget="title" altTarget="image_alt_text" />
+
 <div class="row">
     {{-- Status --}}
     <div class="col-md-4 mb-3">

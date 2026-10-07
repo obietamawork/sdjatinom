@@ -15,7 +15,7 @@ class UpdateGalleryPhotoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:'.config('media.max_upload_kb')],
             'title' => ['nullable', 'string', 'max:255'],
             'alt_text' => ['required', 'string', new ValidImageAltText],
             'caption' => ['nullable', 'string', 'max:2000'],
@@ -30,7 +30,7 @@ class UpdateGalleryPhotoRequest extends FormRequest
         return [
             'image.image' => 'File harus berupa gambar.',
             'image.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WebP.',
-            'image.max' => 'Ukuran gambar maksimal 2 MB.',
+            'image.max' => 'Ukuran gambar maksimal '.round(config('media.max_upload_kb') / 1024).' MB.',
             'title.max' => 'Judul maksimal 255 karakter.',
             'caption.max' => 'Keterangan maksimal 2000 karakter.',
             'sort_order.integer' => 'Urutan harus berupa angka.',

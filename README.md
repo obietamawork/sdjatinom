@@ -23,7 +23,7 @@ docker compose exec app composer install
 docker compose exec app cp .env.example .env
 docker compose exec app php artisan key:generate
 
-# 4. Jalankan migrasi dan seeder
+# 4. Jalankan migrasi (seeder tidak membuat akun default)
 docker compose exec app php artisan migrate --seed
 
 # 5. Install frontend dependencies dan build
@@ -49,6 +49,11 @@ Anda akan diminta memasukkan nama, email, dan password.
 Login admin: http://localhost:8080/admin/login
 
 > **Catatan:** Tidak ada registrasi publik. Hanya admin yang dapat masuk.
+> Seeder tidak pernah membuat akun admin atau password bawaan. Jalankan `admin:create` secara eksplisit.
+> Jangan menjalankan `migrate:fresh` atau `docker compose down -v` pada data yang ingin dipertahankan karena keduanya dapat menghapus database.
+
+Test otomatis dipaksa memakai SQLite in-memory melalui `phpunit.xml`, sehingga
+`RefreshDatabase` tidak pernah menyentuh MariaDB development.
 
 ## Perintah Penting
 
@@ -80,6 +85,7 @@ php artisan route:list
 | `docs/28-public-directories.md` | Teachers, Facilities, Achievements, Downloads public pages |
 | `docs/29-public-contact.md` | Contact page using Site Settings |
 | `docs/32-phase8-ai-features.md` | Chatbot informasi sekolah, asisten konten AI, dan pencarian AI |
+| `docs/38-production-operations.md` | Deployment, backup, restore, rollback, retensi, dan respons insiden |
 
 ## Struktur Route Admin
 
@@ -171,6 +177,8 @@ php artisan route:list
 | GET | `/unduhan/{download:slug}/file` | `downloads.file` | Unduh file |
 | GET | `/cari` | `search.index` | Pencarian publik dengan fallback database dan ringkasan AI ketika aktif |
 | POST | `/chatbot/sekolah` | `chatbot.school` | Endpoint chatbot informasi sekolah |
+| POST | `/chatbot/ppdb/isi` | `chatbot.ppdb.entry` | Pengisian data PPDB terpandu dengan handoff formulir |
+| POST | `/chatbot/pengaduan/isi` | `chatbot.complaint.entry` | Pengisian laporan pengaduan terpandu tanpa AI |
 
 ## Teknologi
 

@@ -10,6 +10,8 @@ enum AiFeature: string
     case GroundedRetrieval = 'grounded_retrieval';
     case SourceLinks = 'source_links';
     case EvaluationLogging = 'evaluation_logging';
+    case PpdbChatbotFoundation = 'ppdb_chatbot_foundation';
+    case ComplaintChatbotFoundation = 'complaint_chatbot_foundation';
 
     public function label(): string
     {
@@ -20,6 +22,8 @@ enum AiFeature: string
             self::GroundedRetrieval => 'Pengambilan Kontekstual',
             self::SourceLinks => 'Tautan Sumber',
             self::EvaluationLogging => 'Logging Evaluasi',
+            self::PpdbChatbotFoundation => 'Fondasi Chatbot PPDB',
+            self::ComplaintChatbotFoundation => 'Fondasi Chatbot Pengaduan',
         };
     }
 
@@ -29,6 +33,15 @@ enum AiFeature: string
             self::SchoolChatbot,
             self::ContentAssistant,
             self::AiSearch,
+        ];
+    }
+
+    public static function providerFeatures(): array
+    {
+        return [
+            ...self::phase8Features(),
+            self::PpdbChatbotFoundation,
+            self::ComplaintChatbotFoundation,
         ];
     }
 }

@@ -8,7 +8,7 @@
 
 @extends('layouts.admin')
 
-@section('title', 'Kategori — Admin')
+@section('title', 'Kategori')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -88,17 +88,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.categories.destroy', $category) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori «{{ $category->name }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus kategori">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus kategori"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-category-{{ $category->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -120,4 +116,13 @@
             @endif
         </div>
     </div>
+
+    @foreach ($categories as $category)
+        <x-admin.delete-modal
+            id="category-{{ $category->id }}"
+            :route="route('admin.categories.destroy', $category)"
+            label="{{ $category->name }}"
+            noun="kategori"
+        />
+    @endforeach
 @endsection

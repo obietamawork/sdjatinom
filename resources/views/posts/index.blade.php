@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', isset($category) ? $category->name . ' — Berita' : 'Berita')
+@section('title', isset($category) ? $category->name . ' | Berita' : 'Berita')
 
 @section('meta_description', isset($category) ? ($category->description ? Str::limit(strip_tags($category->description), 160) : 'Berita ' . $category->name . ' — SD Negeri 1 Jatinom') : 'Berita dan informasi terbaru SD Negeri 1 Jatinom, Kecamatan Jatinom, Kabupaten Wonogiri')
 

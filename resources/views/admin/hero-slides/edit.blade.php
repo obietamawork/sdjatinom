@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Slide Carousel - Admin')
+@section('title', 'Edit Slide Carousel')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">

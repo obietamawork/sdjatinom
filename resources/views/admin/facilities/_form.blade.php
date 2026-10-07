@@ -133,6 +133,8 @@
     @enderror
 </div>
 
+<x-admin.content-assistant-panel target="description" titleTarget="name" altTarget="image_alt_text" />
+
 <div class="row">
     {{-- Quantity --}}
     <div class="col-md-3 mb-3">

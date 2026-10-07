@@ -69,12 +69,12 @@ Pipeline:
 Validate MIME and size
 -> Read dimensions with lightweight preflight
 -> Reject unsafe pixel dimensions before GD decode
--> Validate minimum dimensions
 -> Auto-orient
--> Resize proportionally without upscaling
+-> Upscale proportionally if smaller than the profile minimum
+-> Resize proportionally (downscale) if larger than the profile maximum
 -> Remove unnecessary metadata
 -> Encode WebP
--> Generate thumbnail
+-> Generate thumbnail (cover crop, upscales small sources to fill the frame)
 -> Store files
 -> Store database record
 ```
@@ -91,7 +91,7 @@ Rules:
 - Replacing an image deletes the old files only after the new files are safely stored.
 - Deleting a record removes main and thumbnail files.
 - Informative images require alt text.
-- Do not upscale small images.
+- Never reject an upload for being too small — upscale it to the profile minimum instead.
 - Thumbnail crop is allowed; main-image distortion is not.
 
 ## Suggested Photo Fields

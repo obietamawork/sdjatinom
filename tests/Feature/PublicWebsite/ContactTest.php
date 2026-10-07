@@ -140,7 +140,27 @@ class ContactTest extends TestCase
         $response->assertSee('maps.google.com');
     }
 
-    public function test_maps_iframe_not_present(): void
+    public function test_maps_embed_is_present_and_safe_when_configured(): void
+    {
+        SiteSetting::create([
+            'setting_key' => 'main',
+            'school_name' => 'SD Testing',
+            'maps_url' => 'https://maps.google.com/?q=test',
+            'maps_embed_url' => 'https://www.google.com/maps/embed?pb=test123',
+            'address' => 'Jl. Contoh',
+        ]);
+
+        Cache::forget('site_settings_main');
+
+        $response = $this->get(route('contact.index'));
+
+        $response->assertSee('<iframe', false);
+        $response->assertSee('https://www.google.com/maps/embed?pb=test123', false);
+        $response->assertSee('loading="lazy"', false);
+        $response->assertSee('referrerpolicy="strict-origin-when-cross-origin"', false);
+    }
+
+    public function test_maps_embed_not_rendered_when_not_configured(): void
     {
         SiteSetting::create([
             'setting_key' => 'main',

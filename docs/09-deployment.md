@@ -104,7 +104,7 @@ For Downloads, the maximum file size is configured via `DOWNLOAD_MAX_KB` environ
 
 ## Site Settings
 
-Site Settings store school identity and contact info. They are stored in the database. Secrets (APP_KEY, database passwords, API keys) must remain in `.env` only. Site Settings do not support file uploads (logo, favicon).
+Site Settings store school identity and contact info. They are stored in the database. Secrets (APP_KEY, database passwords, API keys) must remain in `.env` only. Site Settings do not support dynamic logo or favicon uploads. The verified school logo is deployed as a public static asset.
 
 ## Build
 
@@ -117,7 +117,30 @@ php artisan migrate --force
 php artisan optimize
 ```
 
+Initialize only the verified identity baseline and missing core page drafts:
+
+```bash
+php artisan school:initialize-baseline
+```
+
+The command is idempotent and does not overwrite existing site-setting values or
+existing pages. Core pages remain drafts until their factual school content has
+been reviewed by the administrator.
+
+Admin tidak dibuat oleh seeder. Buat atau perbarui akun secara eksplisit dengan
+`php artisan admin:create`; command menolak kata sandi umum/bawaan. Jangan
+menjalankan `migrate:fresh` pada database berisi data, dan jangan memakai
+`docker compose down -v` kecuali memang ingin menghapus volume database.
+
+Suite test memaksa `APP_ENV=testing`, `DB_CONNECTION=sqlite`, dan database
+`:memory:` melalui `phpunit.xml`; dengan begitu `RefreshDatabase` tidak dapat
+menghapus database development atau production.
+
 ## Production Environment
+
+Pastikan `expose_php=Off` aktif melalui `.user.ini` atau panel konfigurasi PHP
+hosting. Jalankan `php artisan deployment:audit --production` dan periksa bahwa
+respons publik tidak mengirim header `X-Powered-By`.
 
 Required checks:
 
@@ -138,6 +161,44 @@ Required checks:
 - No Docker requirement.
 - No development dependencies.
 
+Copy `.env.production.example` to the server as `.env`, replace every placeholder,
+then generate a real application key. Do not upload the template with live secrets.
+
+### Resend email
+
+Email is sent through Laravel's SMTP transport, so no additional SDK or permanent
+queue worker is required. Use the Resend SMTP settings:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.resend.com
+MAIL_PORT=587
+MAIL_USERNAME=resend
+MAIL_PASSWORD=YOUR_RESEND_API_KEY
+MAIL_TIMEOUT=10
+MAIL_FROM_ADDRESS=website@YOUR_VERIFIED_DOMAIN
+MAIL_FROM_NAME="SD Negeri 1 Jatinom"
+```
+
+The Resend account must have an API key and verified sending domain. Keep
+`QUEUE_CONNECTION=sync` for shared hosting. Every email includes a deterministic
+Resend idempotency header to reduce accidental duplicate delivery.
+
+### Automated audit
+
+Run after configuring the server and building assets:
+
+```bash
+php artisan deployment:audit --production
+composer audit
+npm audit --omit=dev
+```
+
+The production audit returns a failing exit code for missing HTTPS, production
+environment, APP_KEY, Resend settings, private storage, database connectivity,
+WebP support, build assets, or required AI configuration. Running the command
+without `--production` keeps production-only gaps as warnings for local work.
+
 ## Manual Smoke Tests
 
 - Homepage.
@@ -155,3 +216,6 @@ Required checks:
 - Error pages.
 - Direct access attempts to private paths.
 - Rate limiting.
+
+Runbook backup, restore, rollback, retensi, dan respons insiden tersedia di
+`docs/38-production-operations.md`.

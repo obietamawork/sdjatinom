@@ -31,9 +31,24 @@ class SiteSettingService
             return $this->memoized;
         }
 
-        $this->memoized = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
-            return SiteSetting::where('setting_key', 'main')->first();
+        $cached = Cache::get(self::CACHE_KEY);
+
+        // Older releases cached a serialized Eloquent model. That value can
+        // become __PHP_Incomplete_Class after a deployment or dependency
+        // update, so discard anything except the new scalar attribute array.
+        if ($cached !== null && ! is_array($cached)) {
+            Cache::forget(self::CACHE_KEY);
+        }
+
+        $attributes = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+            return SiteSetting::where('setting_key', 'main')->first()?->getAttributes();
         });
+
+        if (is_array($attributes)) {
+            $this->memoized = new SiteSetting;
+            $this->memoized->setRawAttributes($attributes, true);
+            $this->memoized->exists = true;
+        }
 
         // Return a fallback instance if no row exists
         if ($this->memoized === null) {
@@ -66,7 +81,15 @@ class SiteSettingService
      */
     public function schoolShortName(): string
     {
-        return $this->getValue('school_short_name', $this->schoolName());
+        $shortName = trim((string) $this->getValue('school_short_name'));
+
+        if ($shortName !== '') {
+            return $shortName;
+        }
+
+        $schoolName = $this->schoolName();
+
+        return $schoolName === 'SD Negeri 1 Jatinom' ? 'SDN 1 Jatinom' : $schoolName;
     }
 
     /**
@@ -107,6 +130,7 @@ class SiteSettingService
         $settings->email = null;
         $settings->office_hours = null;
         $settings->maps_url = null;
+        $settings->maps_embed_url = null;
         $settings->facebook_url = null;
         $settings->instagram_url = null;
         $settings->youtube_url = null;

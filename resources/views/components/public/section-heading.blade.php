@@ -15,7 +15,7 @@
             {{ $title }}
         </h2>
         @if ($subtitle)
-            <p class="text-muted mb-0" style="font-size: 0.9rem;">{{ $subtitle }}</p>
+            <p class="mb-0">{{ $subtitle }}</p>
         @endif
     </div>
     @if ($actionUrl && $actionLabel)

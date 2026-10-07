@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', $download->title . ' — Unduhan — SD Negeri 1 Jatinom')
+@section('title', $download->title . ' | Unduhan')
 @section('meta_description', Str::limit($download->description ?? 'Dokumen unduhan SD Negeri 1 Jatinom', 160))
 @section('canonical', route('downloads.show', $download))
-@section('og_title', $download->title . ' — Unduhan — SD Negeri 1 Jatinom')
+@section('og_title', $download->title . ' | Unduhan')
 @section('og_description', Str::limit($download->description ?? 'Dokumen unduhan SD Negeri 1 Jatinom', 160))
 @section('og_url', route('downloads.show', $download))
 

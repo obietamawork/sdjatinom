@@ -1,9 +1,9 @@
 @extends('layouts.public')
 
-@section('title', 'Unduhan — SD Negeri 1 Jatinom')
+@section('title', 'Unduhan')
 @section('meta_description', 'Dokumen resmi dan informasi publik SD Negeri 1 Jatinom yang dapat diunduh.')
 @section('canonical', route('downloads.index'))
-@section('og_title', 'Unduhan — SD Negeri 1 Jatinom')
+@section('og_title', 'Unduhan')
 @section('og_description', 'Dokumen resmi dan informasi publik SD Negeri 1 Jatinom yang dapat diunduh.')
 @section('og_url', route('downloads.index'))
 

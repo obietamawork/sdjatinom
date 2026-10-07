@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Galeri Video — ' . config('app.name'))
+@section('title', 'Galeri Video')
 
 @section('content')
     <x-public.breadcrumb :links="[

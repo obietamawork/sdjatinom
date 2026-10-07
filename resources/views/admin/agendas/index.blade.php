@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Agenda — Admin')
+@section('title', 'Agenda')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -123,17 +123,13 @@
                                             <i class="fas fa-edit" aria-hidden="true"></i>
                                             <span class="visually-hidden">Edit</span>
                                         </a>
-                                        <form action="{{ route('admin.agendas.destroy', $agenda) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus agenda «{{ $agenda->title }}»?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    title="Hapus agenda">
-                                                <i class="fas fa-trash" aria-hidden="true"></i>
-                                                <span class="visually-hidden">Hapus</span>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                title="Hapus agenda"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal-agenda-{{ $agenda->id }}">
+                                            <i class="fas fa-trash" aria-hidden="true"></i>
+                                            <span class="visually-hidden">Hapus</span>
+                                        </button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -168,4 +164,13 @@
             @endif
         </div>
     </div>
+
+    @foreach ($agendas as $agenda)
+        <x-admin.delete-modal
+            id="agenda-{{ $agenda->id }}"
+            :route="route('admin.agendas.destroy', $agenda)"
+            label="{{ $agenda->title }}"
+            noun="agenda"
+        />
+    @endforeach
 @endsection

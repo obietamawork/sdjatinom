@@ -352,6 +352,10 @@ class OpenRouterProvider implements AiProvider
             $lines[] = 'Jika tidak ada isi untuk field array seperti suggested_actions, sources, atau warnings, gunakan array kosong [].';
         }
 
+        if (isset($fields['suggested_actions'])) {
+            $lines[] = 'suggested_actions harus berupa array objek dengan bentuk {"action": "nama_aksi", "params": {}} — bukan array teks biasa. Jika ragu, gunakan array kosong [].';
+        }
+
         return implode("\n", $lines);
     }
 
