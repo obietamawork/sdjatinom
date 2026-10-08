@@ -1,0 +1,5 @@
+# Media publik hanya gambar hasil optimasi. Jangan pernah mengeksekusi skrip di sini.
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>

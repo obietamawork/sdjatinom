@@ -27,3 +27,19 @@
 <Files ".user.ini">
     Require all denied
 </Files>
+
+# Aset hasil build memakai nama berhash, aman dicache lama.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
+
+# Jangan tampilkan berkas tersembunyi (kecuali .well-known untuk sertifikat).
+<IfModule mod_rewrite.c>
+    RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
+</IfModule>

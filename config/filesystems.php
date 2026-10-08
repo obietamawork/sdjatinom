@@ -75,8 +75,8 @@ return [
 
         'media' => [
             'driver' => 'local',
-            'root' => env('MEDIA_ROOT', storage_path('app/public')),
-            'url' => env('MEDIA_URL', rtrim(env('APP_URL', 'http://localhost'), '/').'/storage'),
+            'root' => env('MEDIA_ROOT', env('MEDIA_DISK') === 'media' ? public_path() : storage_path('app/public')),
+            'url' => env('MEDIA_URL', rtrim(env('APP_URL', 'http://localhost'), '/').(env('MEDIA_DISK') === 'media' ? '' : '/storage')),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

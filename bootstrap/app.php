@@ -30,7 +30,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(function (PostTooLargeException $e, Request $request) {
-            $message = 'Ukuran unggahan terlalu besar. Maksimum gambar adalah 2 MB.';
+            $message = 'Ukuran unggahan terlalu besar. Batas total unggahan server saat ini '.ini_get('post_max_size').'B. Perkecil file atau unggah satu per satu.';
 
             if ($request->expectsJson()) {
                 return response()->json(['message' => $message], 413);
@@ -44,6 +44,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
         });
     })->create();
 
-$app->usePublicPath(dirname(__DIR__).'/public_html');
+// Development keeps public_html inside the project; shared hosting keeps the app
+// in a sibling folder of the account's public_html.
+$app->usePublicPath(
+    is_dir(dirname(__DIR__).'/public_html')
+        ? dirname(__DIR__).'/public_html'
+        : dirname(__DIR__, 2).'/public_html'
+);
 
 return $app;
