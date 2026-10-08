@@ -33,7 +33,7 @@
         <div>
             <span class="ppdb-kicker">Sudah mengirim laporan?</span>
             <h2 id="complaint-tracking-card-title">Lacak status pengaduan</h2>
-            <p>Gunakan nomor tiket dan kode tracking privat untuk melihat status tanpa membuka isi laporan atau identitas pelapor.</p>
+            <p>Gunakan kode pelacakan untuk melihat status tanpa membuka isi laporan atau identitas pelapor.</p>
         </div>
         <a href="{{ route('complaints.tracking') }}" class="btn-public-ghost"><i class="fas fa-route" aria-hidden="true"></i> Lacak status pengaduan</a>
     </section>

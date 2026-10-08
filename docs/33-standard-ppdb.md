@@ -11,7 +11,7 @@ Implemented:
 - Session-scoped drafts without a separate public account.
 - Private Kartu Keluarga and Akta Kelahiran uploads.
 - Deterministic registration numbers after final submission.
-- Public status tracking with a registration number and private tracking code shown on the success page.
+- Public status tracking with one private tracking code (format `PPDB-XXXX-XXXX-XXXX-XXXX`, case/space/hyphen insensitive) shown once on the success page.
 - Admin applicant list, detail, filters, status transitions, and history.
 - Authenticated private-document downloads.
 - Applicant and recap HTML print views using `window.print()`.
@@ -39,8 +39,8 @@ The registration number format is:
 PPDB-{year}-{applicant id padded to 5 digits}
 ```
 
-The success page displays a private tracking code once. Applicants can use the
-registration number together with that code at `/ppdb/lacak` from another
+The success page displays a private tracking code once. Applicants need only
+that single code at `/ppdb/lacak` from another
 device. The code is stored only as a SHA-256 hash and is never included in
 public URLs.
 

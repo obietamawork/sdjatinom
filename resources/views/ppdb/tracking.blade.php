@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Lacak Status PPDB')
-@section('meta_description', 'Lacak status pendaftaran PPDB SD Negeri 1 Jatinom dengan nomor pendaftaran dan kode tracking.')
+@section('meta_description', 'Lacak status pendaftaran PPDB SD Negeri 1 Jatinom dengan kode pelacakan.')
 @section('canonical', route('ppdb.tracking'))
 @section('robots', 'noindex,nofollow')
 
@@ -15,10 +15,8 @@
 
     <x-public.tracking-form
         :action="route('ppdb.track')"
-        number-name="registration_number"
-        number-label="Nomor pendaftaran"
-        number-placeholder="Contoh: PPDB-2026-00001"
-        title="Masukkan data tracking"
-        description="Gunakan nomor pendaftaran dan kode tracking privat dari bukti pengiriman PPDB."
+        placeholder="Contoh: PPDB-K7M2-9XQ4-TH5R-A8WD"
+        title="Masukkan kode pelacakan"
+        description="Gunakan kode pelacakan dari bukti pengiriman PPDB."
     />
 @endsection

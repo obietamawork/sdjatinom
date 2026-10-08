@@ -49,7 +49,7 @@
                     <input type="email" id="contact" name="contact" maxlength="150" autocomplete="email"
                            class="form-control @error('contact') is-invalid @enderror" value="{{ old('contact') }}"
                            aria-describedby="contact-help">
-                    <small id="contact-help" class="form-text">Jika diisi, nomor tiket, kode tracking, dan pembaruan status dikirim melalui email.</small>
+                    <small id="contact-help" class="form-text">Jika diisi, nomor tiket, kode pelacakan, dan pembaruan status dikirim melalui email.</small>
                     @error('contact')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
             </div>

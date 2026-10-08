@@ -29,7 +29,7 @@ class ComplaintChatEntryController extends Controller
         $result = $chat->respond($state, $data, $action, $request->validated('message'));
 
         if ($result->confirmed) {
-            $trackingToken = $trackingTokens->issue();
+            $trackingToken = $trackingTokens->issue('ADU');
             $ticket = $submit->execute($result->data, $trackingToken);
             $session->regenerate();
             $session->put([

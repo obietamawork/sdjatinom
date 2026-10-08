@@ -9,17 +9,18 @@
         <span class="ppdb-kicker">Laporan Berhasil Dikirim</span>
         <h1 id="complaint-success-title">Terima kasih atas masukan Anda</h1>
         <p>Laporan <strong>{{ $ticket->title }}</strong> sudah diterima dan akan ditinjau oleh administrator sekolah.</p>
+        @if (session('complaints.submitted_tracking_token'))
+            <div class="ppdb-registration-number ppdb-tracking-token">
+                <span>Kode Pelacakan</span>
+                <strong>{{ session('complaints.submitted_tracking_token') }}</strong>
+            </div>
+            <p class="ppdb-success__notice">Simpan kode pelacakan ini. Hanya kode inilah yang diperlukan untuk melihat status tanpa membuka isi laporan atau identitas pelapor, dan kode tidak bisa ditampilkan lagi.</p>
+        @endif
         <div class="ppdb-registration-number">
             <span>Nomor Tiket</span>
             <strong>{{ $ticket->ticket_number }}</strong>
         </div>
-        @if (session('complaints.submitted_tracking_token'))
-            <div class="ppdb-registration-number ppdb-tracking-token">
-                <span>Kode Tracking Privat</span>
-                <strong>{{ session('complaints.submitted_tracking_token') }}</strong>
-            </div>
-            <p class="ppdb-success__notice">Simpan nomor tiket dan kode tracking ini. Keduanya diperlukan untuk melihat status tanpa membuka isi laporan atau identitas pelapor.</p>
-        @else
+        @if (! session('complaints.submitted_tracking_token'))
             <p class="ppdb-success__notice">Simpan atau catat nomor tiket ini. Nomor tiket tidak digunakan untuk membuka data pribadi atau lampiran melalui halaman publik.</p>
         @endif
         <div class="ppdb-form__actions">

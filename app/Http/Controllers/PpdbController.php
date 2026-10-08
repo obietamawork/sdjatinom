@@ -77,7 +77,7 @@ class PpdbController extends Controller
             return redirect()->route('ppdb.create')->with('error', 'Draft pendaftaran tidak ditemukan.');
         }
 
-        $trackingToken = $trackingTokens->issue();
+        $trackingToken = $trackingTokens->issue('PPDB');
         $applicant = $action->execute($draft, $request->ip(), $request->userAgent(), $trackingToken);
         $request->session()->forget('ppdb.draft_id');
         $request->session()->regenerate();
@@ -118,14 +118,13 @@ class PpdbController extends Controller
         $data = $request->validated();
         $applicant = PpdbApplicant::query()
             ->with(['period', 'statusHistories' => fn ($query) => $query->reorder('created_at')->oldest()])
-            ->where('registration_number', $data['registration_number'])
+            ->where('tracking_token_hash', $trackingTokens->lookupHash($data['tracking_token'], 'PPDB'))
             ->whereNot('status', PpdbApplicantStatus::Draft)
             ->first();
 
-        if ($applicant === null || ! $trackingTokens->matches($applicant->tracking_token_hash, $data['tracking_token'])) {
+        if ($applicant === null) {
             return redirect()->route('ppdb.tracking')
-                ->withInput(['registration_number' => $data['registration_number']])
-                ->withErrors(['tracking_token' => 'Nomor pendaftaran atau kode tracking tidak cocok.']);
+                ->withErrors(['tracking_token' => 'Kode pelacakan tidak ditemukan. Periksa kembali penulisannya.']);
         }
 
         return view('ppdb.track-result', compact('applicant'));

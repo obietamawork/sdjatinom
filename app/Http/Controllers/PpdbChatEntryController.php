@@ -73,7 +73,7 @@ class PpdbChatEntryController extends Controller
                 throw ValidationException::withMessages(['action' => 'Draft PPDB tidak ditemukan. Silakan mulai lagi.']);
             }
 
-            $trackingToken = $trackingTokens->issue();
+            $trackingToken = $trackingTokens->issue('PPDB');
             $applicant = $submit->execute($draft, $request->ip(), $request->userAgent(), $trackingToken);
             $session->forget(['ppdb.chat_entry', 'ppdb.draft_id']);
             $session->regenerate();
@@ -84,7 +84,7 @@ class PpdbChatEntryController extends Controller
             $emailNotifications->sendSubmissionReceived($applicant, $trackingToken);
 
             return response()->json((new FoundationChatbotResponse(
-                answer: 'Pendaftaran berhasil dikirim. Nomor pendaftaran dan kode tracking privat tersedia pada halaman hasil. Simpan keduanya untuk memantau status.',
+                answer: 'Pendaftaran berhasil dikirim. Kode pelacakan dan nomor pendaftaran tersedia pada halaman hasil. Simpan kode pelacakan untuk memantau status.',
                 state: PpdbChatEntryState::Submitted->value,
                 suggestedActions: [],
                 redirectUrl: route('ppdb.success'),

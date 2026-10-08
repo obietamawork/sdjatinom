@@ -34,7 +34,7 @@ class ComplaintController extends Controller
         TrackingTokenService $trackingTokens,
         ComplaintEmailNotificationService $emailNotifications,
     ): RedirectResponse {
-        $trackingToken = $trackingTokens->issue();
+        $trackingToken = $trackingTokens->issue('ADU');
         $ticket = $action->execute($request->validated(), $trackingToken);
         $request->session()->regenerate();
         $request->session()->put([
@@ -68,13 +68,12 @@ class ComplaintController extends Controller
         $data = $request->validated();
         $ticket = ComplaintTicket::query()
             ->with(['statusHistories' => fn ($query) => $query->reorder('created_at')->oldest()])
-            ->where('ticket_number', $data['ticket_number'])
+            ->where('tracking_token_hash', $trackingTokens->lookupHash($data['tracking_token'], 'ADU'))
             ->first();
 
-        if ($ticket === null || ! $trackingTokens->matches($ticket->tracking_token_hash, $data['tracking_token'])) {
+        if ($ticket === null) {
             return redirect()->route('complaints.tracking')
-                ->withInput(['ticket_number' => $data['ticket_number']])
-                ->withErrors(['tracking_token' => 'Nomor tiket atau kode tracking tidak cocok.']);
+                ->withErrors(['tracking_token' => 'Kode pelacakan tidak ditemukan. Periksa kembali penulisannya.']);
         }
 
         return view('complaints.track-result', compact('ticket'));

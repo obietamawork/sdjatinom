@@ -13,7 +13,7 @@ Implemented:
 - Controlled report categories.
 - Private optional attachments.
 - Deterministic ticket-number generation.
-- Public status tracking with a ticket number and private tracking code shown on the success page.
+- Public status tracking with one private tracking code (format `ADU-XXXX-XXXX-XXXX-XXXX`, case/space/hyphen insensitive) shown once on the success page.
 - Admin list, filters, and detail page.
 - Whitelisted status transitions and status history.
 - Separate follow-up notes that do not modify the original report.
@@ -39,8 +39,8 @@ The ticket-number format is:
 ADU-{year}-{ticket id padded to 6 digits}
 ```
 
-The success page displays a private tracking code once. Reporters can use the
-ticket number together with that code at `/pengaduan/lacak` from another
+The success page displays a private tracking code once. Reporters need only that
+single code at `/pengaduan/lacak` from another
 device. The code is stored only as a SHA-256 hash and is never included in
 public URLs.
 

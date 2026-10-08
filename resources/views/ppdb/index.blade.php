@@ -72,7 +72,7 @@
         <div>
             <span class="ppdb-kicker">Sudah mendaftar?</span>
             <h2 id="ppdb-tracking-card-title">Lacak status pendaftaran</h2>
-            <p>Gunakan nomor pendaftaran dan kode tracking privat dari bukti pengiriman untuk melihat status terbaru.</p>
+            <p>Gunakan kode pelacakan dari bukti pengiriman untuk melihat status terbaru.</p>
         </div>
         <a href="{{ route('ppdb.tracking') }}" class="btn-public-ghost"><i class="fas fa-route" aria-hidden="true"></i> Lacak status PPDB</a>
     </section>

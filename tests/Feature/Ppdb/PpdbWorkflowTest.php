@@ -41,8 +41,8 @@ class PpdbWorkflowTest extends TestCase
         $this->get(route('ppdb.tracking'))
             ->assertOk()
             ->assertSee('Lacak Status PPDB')
-            ->assertSee('Nomor pendaftaran')
-            ->assertSee('Kode tracking');
+            ->assertSee('Kode pelacakan')
+            ->assertDontSee('Nomor pendaftaran');
     }
 
     public function test_registration_form_is_unavailable_without_open_period(): void
@@ -168,7 +168,7 @@ class PpdbWorkflowTest extends TestCase
         $this->assertSame(PpdbApplicantStatus::Submitted, $applicant->status);
         $this->assertSame(sprintf('PPDB-2026-%05d', $applicant->id), $applicant->registration_number);
         $this->assertNotNull($applicant->tracking_token_hash);
-        $this->assertSame(16, strlen((string) session('ppdb.submitted_tracking_token')));
+        $this->assertMatchesRegularExpression('/^PPDB(-[A-HJKMNP-Z2-9]{4}){4}$/', (string) session('ppdb.submitted_tracking_token'));
         $this->assertNotNull($applicant->submitted_at);
         $this->assertDatabaseHas('ppdb_consents', [
             'ppdb_applicant_id' => $applicant->id,
@@ -182,7 +182,7 @@ class PpdbWorkflowTest extends TestCase
         Mail::assertSent(PpdbSubmissionReceived::class, function (PpdbSubmissionReceived $mail) use ($applicant) {
             return $mail->hasTo('wali@example.test')
                 && $mail->registrationNumber === $applicant->registration_number
-                && strlen($mail->trackingToken) === 16;
+                && preg_match('/^PPDB(-[A-HJKMNP-Z2-9]{4}){4}$/', $mail->trackingToken) === 1;
         });
     }
 
@@ -199,7 +199,6 @@ class PpdbWorkflowTest extends TestCase
 
         $this->withSession([])
             ->post(route('ppdb.track'), [
-                'registration_number' => $applicant->fresh()->registration_number,
                 'tracking_token' => $trackingToken,
             ])
             ->assertOk()
@@ -207,6 +206,40 @@ class PpdbWorkflowTest extends TestCase
             ->assertSee('Terkirim')
             ->assertDontSee($applicant->full_name)
             ->assertDontSee($applicant->nik);
+    }
+
+    public function test_ppdb_tracking_accepts_lowercase_spaces_and_missing_prefix(): void
+    {
+        $applicant = $this->createCompleteDraft();
+        $this->withSession(['ppdb.draft_id' => $applicant->id])
+            ->post(route('ppdb.submit'), ['consent' => '1']);
+
+        $code = (string) session('ppdb.submitted_tracking_token');
+        $variants = [
+            strtolower($code),
+            str_replace('-', ' ', $code),
+            str_replace('-', '', $code),
+            substr($code, 5),
+        ];
+
+        foreach ($variants as $variant) {
+            $this->withSession([])
+                ->post(route('ppdb.track'), ['tracking_token' => $variant])
+                ->assertOk()
+                ->assertSee($applicant->fresh()->registration_number);
+        }
+    }
+
+    public function test_ppdb_code_cannot_open_a_complaint_ticket_and_registration_number_alone_fails(): void
+    {
+        $applicant = $this->createCompleteDraft();
+        $this->withSession(['ppdb.draft_id' => $applicant->id])
+            ->post(route('ppdb.submit'), ['consent' => '1']);
+
+        $this->withSession([])
+            ->post(route('ppdb.track'), ['tracking_token' => $applicant->fresh()->registration_number])
+            ->assertRedirect(route('ppdb.tracking'))
+            ->assertSessionHasErrors(['tracking_token']);
     }
 
     public function test_ppdb_tracking_rejects_wrong_token_without_flashing_secret(): void
@@ -217,8 +250,7 @@ class PpdbWorkflowTest extends TestCase
 
         $response = $this->withSession([])
             ->post(route('ppdb.track'), [
-                'registration_number' => $applicant->fresh()->registration_number,
-                'tracking_token' => 'AAAAAAAAAAAAAAAA',
+                'tracking_token' => 'PPDB-AAAA-AAAA-AAAA-AAAA',
             ])
             ->assertRedirect(route('ppdb.tracking'))
             ->assertSessionHasErrors(['tracking_token']);

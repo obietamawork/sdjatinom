@@ -9,17 +9,18 @@
         <span class="ppdb-kicker">Pendaftaran Berhasil Dikirim</span>
         <h1 id="ppdb-success-title">Terima kasih, {{ $applicant->guardian_name }}</h1>
         <p>Data calon siswa <strong>{{ $applicant->full_name }}</strong> sudah diterima untuk {{ $applicant->period->name }}.</p>
+        @if (session('ppdb.submitted_tracking_token'))
+            <div class="ppdb-registration-number ppdb-tracking-token">
+                <span>Kode Pelacakan</span>
+                <strong>{{ session('ppdb.submitted_tracking_token') }}</strong>
+            </div>
+            <p class="ppdb-success__notice">Simpan kode pelacakan ini. Hanya kode inilah yang diperlukan untuk melihat status dari perangkat mana pun, dan kode tidak bisa ditampilkan lagi.</p>
+        @endif
         <div class="ppdb-registration-number">
             <span>Nomor Pendaftaran</span>
             <strong>{{ $applicant->registration_number }}</strong>
         </div>
-        @if (session('ppdb.submitted_tracking_token'))
-            <div class="ppdb-registration-number ppdb-tracking-token">
-                <span>Kode Tracking Privat</span>
-                <strong>{{ session('ppdb.submitted_tracking_token') }}</strong>
-            </div>
-            <p class="ppdb-success__notice">Simpan nomor pendaftaran dan kode tracking ini. Keduanya diperlukan untuk melihat status dari perangkat lain.</p>
-        @else
+        @if (! session('ppdb.submitted_tracking_token'))
             <p class="ppdb-success__notice">Simpan atau catat nomor ini. Pihak sekolah akan menghubungi melalui kontak wali jika diperlukan verifikasi lebih lanjut.</p>
         @endif
         <div class="ppdb-form__actions">

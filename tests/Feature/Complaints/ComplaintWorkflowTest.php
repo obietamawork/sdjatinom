@@ -44,8 +44,8 @@ class ComplaintWorkflowTest extends TestCase
         $this->get(route('complaints.tracking'))
             ->assertOk()
             ->assertSee('Lacak Status Pengaduan')
-            ->assertSee('Nomor tiket')
-            ->assertSee('Kode tracking');
+            ->assertSee('Kode pelacakan')
+            ->assertDontSee('Nomor tiket');
     }
 
     public function test_submission_requires_server_side_validation(): void
@@ -106,7 +106,7 @@ class ComplaintWorkflowTest extends TestCase
         Mail::assertSent(ComplaintSubmissionReceived::class, function (ComplaintSubmissionReceived $mail) use ($ticket) {
             return $mail->hasTo('pelapor@example.test')
                 && $mail->ticketNumber === $ticket->ticket_number
-                && strlen($mail->trackingToken) === 16;
+                && preg_match('/^ADU(-[A-HJKMNP-Z2-9]{4}){4}$/', $mail->trackingToken) === 1;
         });
     }
 
@@ -120,7 +120,7 @@ class ComplaintWorkflowTest extends TestCase
 
         $this->assertSame(sprintf('ADU-%s-%06d', now()->format('Y'), $ticket->id), $ticket->ticket_number);
         $this->assertNotNull($ticket->tracking_token_hash);
-        $this->assertSame(16, strlen((string) session('complaints.submitted_tracking_token')));
+        $this->assertMatchesRegularExpression('/^ADU(-[A-HJKMNP-Z2-9]{4}){4}$/', (string) session('complaints.submitted_tracking_token'));
         $this->assertSame(ComplaintStatus::Received, $ticket->status);
         $this->assertNotNull($ticket->submitted_at);
         $this->assertDatabaseHas('complaint_status_histories', [
@@ -141,8 +141,7 @@ class ComplaintWorkflowTest extends TestCase
 
         $this->withSession([])
             ->post(route('complaints.track'), [
-                'ticket_number' => $ticket->ticket_number,
-                'tracking_token' => $trackingToken,
+                'tracking_token' => strtolower($trackingToken),
             ])
             ->assertOk()
             ->assertSee($ticket->ticket_number)
@@ -158,8 +157,7 @@ class ComplaintWorkflowTest extends TestCase
 
         $response = $this->withSession([])
             ->post(route('complaints.track'), [
-                'ticket_number' => $ticket->ticket_number,
-                'tracking_token' => 'AAAAAAAAAAAAAAAA',
+                'tracking_token' => 'ADU-AAAA-AAAA-AAAA-AAAA',
             ])
             ->assertRedirect(route('complaints.tracking'))
             ->assertSessionHasErrors(['tracking_token']);

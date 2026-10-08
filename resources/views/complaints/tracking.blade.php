@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Lacak Status Pengaduan')
-@section('meta_description', 'Lacak status pengaduan SD Negeri 1 Jatinom dengan nomor tiket dan kode tracking.')
+@section('meta_description', 'Lacak status pengaduan SD Negeri 1 Jatinom dengan kode pelacakan.')
 @section('canonical', route('complaints.tracking'))
 @section('robots', 'noindex,nofollow')
 
@@ -15,10 +15,8 @@
 
     <x-public.tracking-form
         :action="route('complaints.track')"
-        number-name="ticket_number"
-        number-label="Nomor tiket"
-        number-placeholder="Contoh: ADU-2026-000001"
-        title="Masukkan data tracking"
-        description="Gunakan nomor tiket dan kode tracking privat dari bukti pengiriman laporan."
+        placeholder="Contoh: ADU-R4NB-7YC2-M9HX-3KPE"
+        title="Masukkan kode pelacakan"
+        description="Gunakan kode pelacakan dari bukti pengiriman laporan."
     />
 @endsection

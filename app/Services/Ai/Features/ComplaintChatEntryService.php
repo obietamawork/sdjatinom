@@ -59,7 +59,7 @@ class ComplaintChatEntryService
             $this->ensureComplete($data);
 
             return new ComplaintChatEntryResult(new FoundationChatbotResponse(
-                answer: 'Laporan sudah dikonfirmasi. Tiket akan dibuat sekarang dan Anda dapat melihat kode tracking pada halaman hasil.',
+                answer: 'Laporan sudah dikonfirmasi. Tiket akan dibuat sekarang dan Anda dapat melihat kode pelacakan pada halaman hasil.',
                 state: ComplaintChatEntryState::Handoff->value,
                 suggestedActions: [],
                 redirectUrl: route('complaints.success'),
