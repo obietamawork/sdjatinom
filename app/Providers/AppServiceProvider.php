@@ -23,7 +23,13 @@ class AppServiceProvider extends ServiceProvider
     {
         // Share navigation pages with the public navbar component
         View::composer('components.public.navbar', function ($view) {
-            $view->with('navigationPages', Page::navigation()->get());
+            $publishedPages = Page::published()
+                ->orderBy('sort_order')
+                ->orderBy('title')
+                ->get(['id', 'title', 'slug', 'excerpt', 'sort_order', 'show_in_navigation']);
+
+            $view->with('publishedPages', $publishedPages);
+            $view->with('navigationPages', $publishedPages->where('show_in_navigation', true)->values());
         });
     }
 }

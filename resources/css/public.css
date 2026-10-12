@@ -37,7 +37,7 @@
 .public-body { max-width: var(--content-text-measure); line-height: var(--body-line-height); color: var(--color-text); font-size: clamp(1rem,1.2vw,1.075rem); }
 
 #main-content>.container,.navbar>.container,.site-footer>.container,.hero-section>.container,.closing-cta>.container { max-width: var(--content-wide); }
-#main-content>.container { padding-left: clamp(1rem, 4vw, 3rem); padding-right: clamp(1rem, 4vw, 3rem); }
+#main-content>.container,.navbar>.container,.site-footer>.container { padding-left: clamp(1rem, 4vw, 3rem); padding-right: clamp(1rem, 4vw, 3rem); }
 #main-content { min-height: calc(100vh - 360px); }
 
 body {
@@ -49,7 +49,7 @@ body {
    Navbar
    ───────────────────────────────────────── */
 .public-navbar { background-color: var(--color-surface); border-bottom: 1px solid var(--color-border); min-height: var(--navbar-height); box-shadow: none; }
-.public-navbar .container { min-height: var(--navbar-height); max-width: 1280px; }
+.public-navbar .container { min-height: var(--navbar-height); }
 .public-navbar .navbar-brand {
     display: flex;
     flex-direction: row;
@@ -276,7 +276,8 @@ body {
 
 /* footer */
 .site-footer { background-color: var(--color-ink); color: rgba(255,255,255,.72); font-size: .88rem; padding: var(--space-64) 0 var(--space-32); margin-top: clamp(2rem, 5vw, 4rem); }
-.site-footer .container { max-width: 1280px; }
+.site-footer .container { max-width: var(--content-wide); }
+.site-footer__tagline { color: rgba(255,255,255,.72); max-width: 34ch; line-height: 1.6; }
 .site-footer h5 { font-family: var(--font-mono); font-weight: 500; font-size: .72rem; color: #fff; margin-bottom: .9rem; text-transform: uppercase; letter-spacing: .06em; }
 .site-footer__identity { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .site-footer__identity h5 { margin-bottom: 0; }
@@ -421,7 +422,7 @@ body {
     .contact-route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 575.98px) {
-    #main-content>.container,.hero-section>.container { padding-left: .85rem; padding-right: .85rem; }
+    #main-content>.container,.hero-section>.container,.navbar>.container,.site-footer>.container { padding-left: .85rem; padding-right: .85rem; }
     .contact-surface,.contact-route-grid { grid-template-columns: 1fr; }
     .contact-surface__identity { align-items: flex-start; flex-direction: column; }
 }
@@ -491,3 +492,18 @@ body {
 .foundation-chatbot__notice { display: flex; gap: .55rem; margin: 0; padding: .85rem clamp(1.25rem,3vw,2rem); color: var(--color-text-muted); border-top: 1px solid var(--color-border); background: var(--color-background); font-size: .82rem; }.foundation-chatbot__notice i { margin-top: .15rem; color: var(--color-primary); }
 .foundation-chatbot[aria-busy="true"] .foundation-chatbot__form { opacity: .75; }
 @media(max-width:575.98px){.foundation-chatbot__header { flex-direction: column; }.foundation-chatbot__form>div { grid-template-columns: 1fr; }.foundation-chatbot__form button { width: 100%; justify-content: center; }.foundation-chatbot__message { max-width: 95%; }}
+
+
+/* Navbar: daftar halaman sekolah (menu Informasi) */
+.public-navbar .dropdown-menu--pages { min-width: 17rem; }
+.public-navbar .dropdown-header { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; color: var(--color-primary); padding: .5rem .75rem .25rem; }
+.public-navbar .dropdown-pages-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0; padding: 0; margin: 0; list-style: none; }
+.public-navbar .dropdown-pages-grid .dropdown-item { white-space: normal; }
+.public-navbar .dropdown-all-pages { font-weight: 700; color: var(--color-primary); }
+@media (min-width:1200px){
+    .public-navbar .dropdown-menu--pages { min-width: 30rem; }
+}
+@media (max-width:1199.98px){.public-navbar .dropdown-pages-grid { grid-template-columns: 1fr; }}
+
+.empty-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.empty-state__actions .btn-public-primary { display: inline-flex; align-items: center; }

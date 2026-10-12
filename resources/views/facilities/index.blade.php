@@ -112,7 +112,8 @@
         @endphp
         <x-public.empty-state
             icon="fas fa-building"
-            :message="$hasFilter ? 'Tidak ada fasilitas yang sesuai dengan filter.' : 'Belum ada data fasilitas.'"
+            :title="$hasFilter ? 'Tidak ada hasil' : 'Data fasilitas belum tersedia'"
+            :message="$hasFilter ? 'Tidak ada fasilitas yang sesuai dengan filter.' : 'Daftar fasilitas sekolah akan tampil di sini setelah dipublikasikan.'"
             :actionUrl="$hasFilter ? route('facilities.index') : route('home')"
             :actionLabel="$hasFilter ? 'Reset Filter' : 'Kembali ke Beranda'"
         />

@@ -115,7 +115,8 @@
     @else
         <x-public.empty-state
             icon="fas fa-trophy"
-            message="Belum ada data prestasi."
+            title="Data prestasi belum tersedia"
+            message="Prestasi siswa dan sekolah akan tampil di sini setelah dipublikasikan."
             actionUrl="{{ route('achievements.index') }}"
             actionLabel="Reset Filter"
         />

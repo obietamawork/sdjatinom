@@ -30,6 +30,7 @@ class SitemapService
             $this->entry(route('downloads.index')),
             $this->entry(route('photo-gallery.index')),
             $this->entry(route('video-gallery.index')),
+            $this->entry(route('pages.index')),
             $this->entry(route('contact.index')),
             $this->entry(route('privacy.index')),
             $this->entry(route('ppdb.index')),

@@ -5,6 +5,9 @@
 @section('meta_description', $page->excerpt ? Str::limit(strip_tags($page->excerpt), 160) : '')
 
 @section('canonical', route('pages.show', $page))
+@isset($isPreview)
+@section('robots', 'noindex,nofollow')
+@endisset
 
 @section('og_title', $page->title)
 @section('og_description', $page->excerpt ? Str::limit(strip_tags($page->excerpt), 160) : '')
@@ -12,6 +15,18 @@
 @section('og_url', route('pages.show', $page))
 
 @section('content')
+    @isset($isPreview)
+        <div class="alert alert-warning" role="status">
+            <i class="fas fa-eye me-1" aria-hidden="true"></i>
+            <strong>Pratinjau admin.</strong>
+            @if ($page->isPubliclyVisible())
+                Halaman ini sudah terbit dan tampil seperti ini untuk publik.
+            @else
+                Halaman ini belum terbit dan belum bisa dilihat publik.
+            @endif
+        </div>
+    @endisset
+
     <x-public.breadcrumb :links="[
         ['label' => $page->title],
     ]" />

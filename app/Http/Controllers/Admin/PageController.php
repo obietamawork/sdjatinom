@@ -15,6 +15,16 @@ use Illuminate\View\View;
 class PageController extends Controller
 {
     /**
+     * Preview a page exactly as the public sees it, including drafts.
+     */
+    public function preview(Page $page): View
+    {
+        $isPreview = true;
+
+        return view('pages.show', compact('page', 'isPreview'));
+    }
+
+    /**
      * Display a listing of the pages.
      */
     public function index(Request $request): View

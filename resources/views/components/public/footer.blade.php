@@ -5,22 +5,18 @@
         $hasContact = $footerSettings->phone || $footerSettings->email || $footerSettings->office_hours;
         $hasAddress = $footerSettings->address;
         $hasQuickLinks = true; // Always show quick links
-        $cols = 0;
-        if ($hasAddress) $cols++;
-        if ($hasContact) $cols++;
-        if ($hasSocial) $cols++;
-        $cols = max($cols, 1); // At least quick links
+        $showContactColumn = $hasContact || $hasSocial;
     @endphp
     <div class="container">
         <div class="row g-4">
             {{-- School Info --}}
-            <div class="col-md-4">
+            <div class="col-lg-4 col-md-12">
                 <div class="site-footer__identity">
                     <x-brand-logo alt="" class="site-footer__logo" />
                     <h5>{{ $footerSettings->school_name ?? 'SD Negeri 1 Jatinom' }}</h5>
                 </div>
                 @if ($footerSettings->tagline)
-                    <p class="mb-2 small">{{ $footerSettings->tagline }}</p>
+                    <p class="mb-2 small site-footer__tagline">{{ $footerSettings->tagline }}</p>
                 @endif
                 @if ($hasAddress)
                     <address>
@@ -30,7 +26,7 @@
             </div>
 
             {{-- Quick Links --}}
-            <div class="col-md-4 col-sm-6">
+            <div class="{{ $showContactColumn ? 'col-lg-5' : 'col-lg-8' }} col-md-7 col-sm-12">
                 <h5>Menu</h5>
                 <ul class="footer-quick-links">
                     <li><a href="{{ route('home') }}">Beranda</a></li>
@@ -50,7 +46,8 @@
             </div>
 
             {{-- Contact & Social --}}
-            <div class="col-md-4 col-sm-6">
+            @if ($showContactColumn)
+            <div class="col-lg-3 col-md-5 col-sm-12">
                 @if ($hasContact)
                     <h5>Kontak</h5>
                     @if ($footerSettings->phone)
@@ -95,6 +92,7 @@
                     </div>
                 @endif
             </div>
+            @endif
         </div>
         <div class="footer-bottom">
             <p class="mb-0">

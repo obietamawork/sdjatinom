@@ -146,7 +146,7 @@ class PublicFacilitiesTest extends TestCase
         $response = $this->get(route('facilities.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Belum ada data');
+        $response->assertSee('Data fasilitas belum tersedia');
     }
 
     public function test_reset_filter_available_when_filter_active(): void

@@ -1,11 +1,16 @@
 @props([
     'icon' => 'fas fa-info-circle',
-    'title' => 'Belum ada data',
-    'message' => 'Belum ada data tersedia.',
+    'title' => 'Belum ada konten',
+    'message' => 'Konten belum tersedia.',
     'actionUrl' => null,
-    'actionLabel' => 'Kembali ke Beranda',
+    'actionLabel' => 'Kembali',
     'compact' => false,
 ])
+
+@php
+    $homeUrl = route('home');
+    $showSecondary = $actionUrl && rtrim($actionUrl, '/') !== rtrim($homeUrl, '/');
+@endphp
 
 <div class="empty-state {{ $compact ? 'empty-state--compact' : '' }}">
     <div class="empty-state__icon">
@@ -16,18 +21,22 @@
     @if ($slot ?? false)
         <p class="empty-state__note">{{ $slot }}</p>
     @endif
-    @if ($actionUrl)
-        <div class="empty-state__actions">
+    <div class="empty-state__actions">
+        <a href="{{ $homeUrl }}" class="btn-public-primary">
+            <i class="fas fa-house me-1" aria-hidden="true"></i>
+            Kembali ke Beranda
+        </a>
+        @if ($showSecondary)
             <a href="{{ $actionUrl }}" class="btn-public-ghost">
                 <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>
                 {{ $actionLabel }}
             </a>
-        </div>
-    @endif
+        @endif
+    </div>
     <div class="empty-state__suggestions" aria-label="Tautan informasi lain">
         <a href="{{ route('announcements.index') }}">Pengumuman</a>
         <a href="{{ route('agendas.index') }}">Agenda</a>
-        <a href="{{ route('staff-members.index') }}">Guru & Staf</a>
+        <a href="{{ route('staff-members.index') }}">Guru &amp; Staf</a>
         <a href="{{ route('contact.index') }}">Kontak</a>
     </div>
 </div>

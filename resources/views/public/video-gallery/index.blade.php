@@ -44,9 +44,8 @@
     @else
         <x-public.empty-state
             icon="fas fa-video"
-            message="Belum ada video yang tersedia."
-            actionUrl="{{ route('photo-gallery.index') }}"
-            actionLabel="Kembali"
+            title="Galeri video belum tersedia"
+            message="Video resmi sekolah akan tampil di sini setelah dipublikasikan."
         />
     @endif
 @endsection

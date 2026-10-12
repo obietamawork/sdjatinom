@@ -50,15 +50,30 @@
 
                 {{-- Informasi dropdown --}}
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {{ request()->routeIs('posts.*') || request()->routeIs('announcements.*') || request()->routeIs('agendas.*') ? 'active' : '' }}"
+                    <a class="nav-link dropdown-toggle {{ request()->routeIs('posts.*') || request()->routeIs('announcements.*') || request()->routeIs('agendas.*') || request()->routeIs('pages.index') ? 'active' : '' }}"
                        href="#" id="infoDropdown" role="button"
                        data-bs-toggle="dropdown" aria-expanded="false">
                         Informasi
                     </a>
-                    <ul class="dropdown-menu" aria-labelledby="infoDropdown">
+                    <ul class="dropdown-menu {{ $publishedPages->isNotEmpty() ? 'dropdown-menu--pages' : '' }}" aria-labelledby="infoDropdown">
                         <li><a class="dropdown-item {{ request()->routeIs('posts.*') ? 'active' : '' }}" href="{{ route('posts.index') }}">Berita</a></li>
                         <li><a class="dropdown-item {{ request()->routeIs('announcements.*') ? 'active' : '' }}" href="{{ route('announcements.index') }}">Pengumuman</a></li>
                         <li><a class="dropdown-item {{ request()->routeIs('agendas.*') ? 'active' : '' }}" href="{{ route('agendas.index') }}">Agenda</a></li>
+                        @if ($publishedPages->isNotEmpty())
+                            <li><hr class="dropdown-divider"></li>
+                            <li><h6 class="dropdown-header">Halaman Sekolah</h6></li>
+                            <li>
+                                <ul class="dropdown-pages-grid">
+                                    @foreach ($publishedPages as $menuPage)
+                                        <li>
+                                            <a class="dropdown-item {{ request()->route('page')?->slug === $menuPage->slug ? 'active' : '' }}"
+                                               href="{{ route('pages.show', $menuPage) }}">{{ $menuPage->title }}</a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </li>
+                            <li><a class="dropdown-item dropdown-all-pages {{ request()->routeIs('pages.index') ? 'active' : '' }}" href="{{ route('pages.index') }}">Lihat semua halaman &rarr;</a></li>
+                        @endif
                     </ul>
                 </li>
 

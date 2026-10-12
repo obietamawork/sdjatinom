@@ -61,7 +61,12 @@
                             @foreach ($pages as $page)
                                 <tr>
                                     <td class="ps-3 fw-medium">{{ $page->title }}</td>
-                                    <td><code>{{ $page->slug }}</code></td>
+                                    <td>
+                                        <code>/halaman/{{ $page->slug }}</code>
+                                        @if ($page->isPubliclyVisible())
+                                            <div class="small"><a href="{{ route('pages.show', $page) }}" target="_blank" rel="noopener">{{ route('pages.show', $page) }}</a></div>
+                                        @endif
+                                    </td>
                                     <td>
                                         @if ($page->status === \App\Enums\PageStatus::Published && $page->published_at?->isPast())
                                             <span class="badge bg-success">Terbit</span>
@@ -82,6 +87,19 @@
                                         {{ $page->updated_at->timezone('Asia/Jakarta')->isoFormat('D MMMM YYYY, HH:mm') }}
                                     </td>
                                     <td class="text-end pe-3">
+                                        @if ($page->isPubliclyVisible())
+                                            <a href="{{ route('pages.show', $page) }}" target="_blank" rel="noopener"
+                                               class="btn btn-sm btn-outline-success me-1" title="Lihat halaman publik">
+                                                <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
+                                                <span class="visually-hidden">Lihat di situs</span>
+                                            </a>
+                                        @else
+                                            <a href="{{ route('admin.pages.preview', $page) }}" target="_blank" rel="noopener"
+                                               class="btn btn-sm btn-outline-secondary me-1" title="Pratinjau (belum terbit)">
+                                                <i class="fas fa-eye" aria-hidden="true"></i>
+                                                <span class="visually-hidden">Pratinjau</span>
+                                            </a>
+                                        @endif
                                         <a href="{{ route('admin.pages.edit', $page) }}"
                                            class="btn btn-sm btn-outline-primary me-1"
                                            title="Edit halaman">

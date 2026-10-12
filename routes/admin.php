@@ -106,6 +106,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         // Pages CMS
+        Route::get('pages/{page}/preview', [PageController::class, 'preview'])->name('pages.preview');
         Route::resource('pages', PageController::class)
             ->except(['show']);
 

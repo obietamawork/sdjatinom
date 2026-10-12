@@ -33,7 +33,8 @@ Route::get('/robots.txt', function () {
         ->header('Content-Type', 'text/plain; charset=UTF-8');
 })->name('robots');
 
-// Public page route
+// Public pages: index (grid of published pages) and detail
+Route::get('/halaman', [PublicPageController::class, 'index'])->name('pages.index');
 Route::get('/halaman/{page:slug}', [PublicPageController::class, 'show'])
     ->name('pages.show');
 

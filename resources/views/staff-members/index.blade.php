@@ -164,9 +164,8 @@
         @if ($teachers->isEmpty() && $staff->isEmpty())
             <x-public.empty-state
                 icon="fas fa-users"
-                message="Belum ada data guru dan staf."
-                actionUrl="{{ route('home') }}"
-                actionLabel="Kembali ke Beranda"
+                title="Data guru dan staf belum tersedia"
+                message="Profil guru dan tenaga kependidikan akan tampil di sini setelah dipublikasikan."
             />
         @endif
     @endif

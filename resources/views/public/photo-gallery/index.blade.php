@@ -60,9 +60,8 @@
     @else
         <x-public.empty-state
             icon="fas fa-images"
-            message="Belum ada galeri foto yang tersedia."
-            actionUrl="{{ route('photo-gallery.index') }}"
-            actionLabel="Kembali"
+            title="Galeri foto belum tersedia"
+            message="Foto kegiatan sekolah akan tampil di sini setelah dipublikasikan."
         />
     @endif
 @endsection
