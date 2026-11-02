@@ -85,9 +85,10 @@
         @else
             <x-public.empty-state
                 icon="fas {{ $type === 'teacher' ? 'fa-chalkboard-teacher' : 'fa-users' }}"
-                message="Tidak ada profil yang sesuai dengan filter."
+                title="{{ $type === 'teacher' ? 'Profil guru belum tersedia' : 'Profil tenaga kependidikan belum tersedia' }}"
+                message="Tidak ada profil yang sesuai dengan filter ini."
                 actionUrl="{{ route('staff-members.index') }}"
-                actionLabel="Reset Filter"
+                actionLabel="Lihat Semua"
             />
         @endif
     @else

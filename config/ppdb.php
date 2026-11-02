@@ -9,4 +9,7 @@ return [
     ],
 
     'consent_version' => '2026-01',
+
+    // Unsubmitted drafts (and their private documents) are pruned after this many hours.
+    'draft_ttl_hours' => (int) env('PPDB_DRAFT_TTL_HOURS', 48),
 ];

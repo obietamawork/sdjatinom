@@ -251,6 +251,22 @@ A phase is complete only when:
 - [x] Guarded data-retention mechanism added without invented default durations.
 - [x] Backup, restore, rollback, deployment, and incident runbook added.
 
+## Post-launch Audit Fixes (2026-11-02)
+
+- [x] Admin dashboard shows the PPDB and complaint queue first, linked to filtered lists.
+- [x] Admin page list no longer presents draft paths as live URLs; offers preview instead.
+- [x] Public complaint, PPDB, and school-chatbot submissions are rate limited.
+- [x] Complaint and PPDB forms reject bots through a hidden honeypot field.
+- [x] Abandoned PPDB drafts and their private documents are pruned daily (`model:prune`, cPanel cron).
+- [x] `deployment:audit` warns when PPDB/complaint chatbots use a `:free` OpenRouter model.
+- [x] Homepage quick links and footer include PPDB and complaints; closing CTA heading is visible.
+- [x] Homepage carousel has a pause control and respects reduced motion after hover.
+- [x] Empty states hide self-links and blank notes; filtered staff view has a clear title.
+- [x] Footer heading levels fixed; gallery pages have their own meta descriptions.
+- [x] `.htaccess` hides `X-Powered-By` and compresses HTML.
+- [ ] Redeploy the current build to production (production still runs a pre-`1d66c95` build).
+- [ ] Owner: add the cPanel cron entry for `schedule:run` (see `docs/40-cpanel-rumahweb-deploy.md`).
+
 Live production delivery still requires the real HTTPS domain, Resend API key,
 verified sender domain/address, and production database credentials. These values
 must be placed directly in the server `.env`, never committed to the repository.

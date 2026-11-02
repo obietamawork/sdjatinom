@@ -4,16 +4,21 @@ namespace Tests\Feature;
 
 use App\Enums\AgendaStatus;
 use App\Enums\AnnouncementStatus;
+use App\Enums\ComplaintStatus;
+use App\Enums\PpdbApplicantStatus;
 use App\Models\Achievement;
 use App\Models\Agenda;
 use App\Models\Announcement;
 use App\Models\Category;
+use App\Models\ComplaintTicket;
 use App\Models\Download;
 use App\Models\Facility;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\PpdbApplicant;
 use App\Models\StaffMember;
 use App\Models\User;
+use App\Services\Dashboard\DashboardService;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -345,6 +350,30 @@ class DashboardTest extends TestCase
         $response = $this->get(route('admin.dashboard'));
         $response->assertDontSee('APP_KEY');
         $response->assertDontSee('password');
+    }
+
+    public function test_dashboard_shows_ppdb_and_complaint_queue_with_filtered_links(): void
+    {
+        ComplaintTicket::factory()->count(2)->create();
+        ComplaintTicket::factory()->create(['status' => ComplaintStatus::InProgress]);
+        ComplaintTicket::factory()->create(['status' => ComplaintStatus::Resolved]);
+        PpdbApplicant::factory()->submitted()->count(3)->create();
+        PpdbApplicant::factory()->create();
+
+        $stats = app(DashboardService::class)->getServiceQueue();
+        $this->assertSame(2, $stats['newComplaints']);
+        $this->assertSame(1, $stats['openComplaints']);
+        $this->assertSame(3, $stats['newApplicants']);
+        $this->assertSame(0, $stats['reviewApplicants']);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Perlu Ditindaklanjuti')
+            ->assertSee('Pengaduan baru')
+            ->assertSee('Pendaftar PPDB baru')
+            ->assertSee(route('admin.complaints.index', ['status' => ComplaintStatus::Received->value]), false)
+            ->assertSee(route('admin.ppdb.applicants.index', ['status' => PpdbApplicantStatus::Submitted->value]), false);
     }
 
     public function test_dashboard_route_name_is_admin_dashboard(): void

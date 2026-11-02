@@ -111,6 +111,17 @@ class DeploymentAuditCommand extends Command
         $this->productionResult($production, (bool) config('ai.features.ppdb_chatbot_foundation'), 'Chatbot PPDB aktif', 'feature flag');
         $this->productionResult($production, (bool) config('ai.features.complaint_chatbot_foundation'), 'Chatbot pengaduan aktif', 'feature flag');
 
+        // Free OpenRouter endpoints typically require allowing prompt logging/training,
+        // which is unsuitable for PPDB and complaint conversations.
+        foreach (['ppdb_chatbot_foundation' => 'PPDB', 'complaint_chatbot_foundation' => 'pengaduan'] as $feature => $label) {
+            $model = (string) (config("ai.models.{$feature}") ?: config('ai.default_model'));
+            $this->warningOrPass(
+                ! $aiEnabled || ! str_ends_with($model, ':free'),
+                "Model AI berbayar untuk chatbot {$label}",
+                $model,
+            );
+        }
+
         foreach ([
             'PPDB' => config('retention.ppdb_days'),
             'pengaduan' => config('retention.complaint_days'),

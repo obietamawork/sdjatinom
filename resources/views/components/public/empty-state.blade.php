@@ -9,7 +9,16 @@
 
 @php
     $homeUrl = route('home');
-    $showSecondary = $actionUrl && rtrim($actionUrl, '/') !== rtrim($homeUrl, '/');
+    // Never offer a secondary button that leads home again or reloads this exact page.
+    $showSecondary = $actionUrl
+        && rtrim($actionUrl, '/') !== rtrim($homeUrl, '/')
+        && rtrim($actionUrl, '/') !== rtrim(request()->fullUrl(), '/');
+    $suggestions = collect([
+        'announcements.index' => 'Pengumuman',
+        'agendas.index' => 'Agenda',
+        'staff-members.index' => 'Guru & Staf',
+        'contact.index' => 'Kontak',
+    ])->reject(fn ($label, $routeName) => request()->routeIs($routeName));
 @endphp
 
 <div class="empty-state {{ $compact ? 'empty-state--compact' : '' }}">
@@ -18,7 +27,7 @@
     </div>
     <p class="empty-state__title">{{ $title }}</p>
     <p class="empty-state__text">{{ $message }}</p>
-    @if ($slot ?? false)
+    @if ($slot->isNotEmpty())
         <p class="empty-state__note">{{ $slot }}</p>
     @endif
     <div class="empty-state__actions">
@@ -34,9 +43,8 @@
         @endif
     </div>
     <div class="empty-state__suggestions" aria-label="Tautan informasi lain">
-        <a href="{{ route('announcements.index') }}">Pengumuman</a>
-        <a href="{{ route('agendas.index') }}">Agenda</a>
-        <a href="{{ route('staff-members.index') }}">Guru &amp; Staf</a>
-        <a href="{{ route('contact.index') }}">Kontak</a>
+        @foreach ($suggestions as $routeName => $label)
+            <a href="{{ route($routeName) }}">{{ $label }}</a>
+        @endforeach
     </div>
 </div>

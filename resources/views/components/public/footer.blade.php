@@ -13,7 +13,7 @@
             <div class="col-lg-4 col-md-12">
                 <div class="site-footer__identity">
                     <x-brand-logo alt="" class="site-footer__logo" />
-                    <h5>{{ $footerSettings->school_name ?? 'SD Negeri 1 Jatinom' }}</h5>
+                    <h2>{{ $footerSettings->school_name ?? 'SD Negeri 1 Jatinom' }}</h2>
                 </div>
                 @if ($footerSettings->tagline)
                     <p class="mb-2 small site-footer__tagline">{{ $footerSettings->tagline }}</p>
@@ -27,9 +27,11 @@
 
             {{-- Quick Links --}}
             <div class="{{ $showContactColumn ? 'col-lg-5' : 'col-lg-8' }} col-md-7 col-sm-12">
-                <h5>Menu</h5>
+                <h2>Menu</h2>
                 <ul class="footer-quick-links">
                     <li><a href="{{ route('home') }}">Beranda</a></li>
+                    <li><a href="{{ route('ppdb.index') }}">PPDB</a></li>
+                    <li><a href="{{ route('complaints.index') }}">Kritik &amp; Pengaduan</a></li>
                     <li><a href="{{ route('posts.index') }}">Berita</a></li>
                     <li><a href="{{ route('announcements.index') }}">Pengumuman</a></li>
                     <li><a href="{{ route('agendas.index') }}">Agenda</a></li>
@@ -49,7 +51,7 @@
             @if ($showContactColumn)
             <div class="col-lg-3 col-md-5 col-sm-12">
                 @if ($hasContact)
-                    <h5>Kontak</h5>
+                    <h2>Kontak</h2>
                     @if ($footerSettings->phone)
                         <p class="mb-1">
                             <i class="fas fa-phone me-1" aria-hidden="true"></i>
@@ -71,7 +73,7 @@
                 @endif
                 @if ($hasSocial)
                     <div class="mt-2">
-                        <h5>Ikuti Kami</h5>
+                        <h2>Ikuti Kami</h2>
                         <div class="footer-social-links">
                             @if ($footerSettings->facebook_url)
                                 <a href="{{ $footerSettings->facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">

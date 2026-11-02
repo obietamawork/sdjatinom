@@ -96,6 +96,9 @@
                         <button class="hero-carousel__btn hero-carousel__btn--next" aria-label="Slide berikutnya" type="button">
                             <i class="fas fa-chevron-right" aria-hidden="true"></i>
                         </button>
+                        <button class="hero-carousel__btn hero-carousel__btn--toggle" aria-label="Jeda putar otomatis" type="button">
+                            <i class="fas fa-pause" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
             @elseif ($slideCount === 1)
@@ -251,6 +254,9 @@
                         <button class="hero-carousel__btn hero-carousel__btn--next" aria-label="Slide berikutnya" type="button">
                             <i class="fas fa-chevron-right" aria-hidden="true"></i>
                         </button>
+                        <button class="hero-carousel__btn hero-carousel__btn--toggle" aria-label="Jeda putar otomatis" type="button">
+                            <i class="fas fa-pause" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
             @endif
@@ -275,6 +281,16 @@
                     <span class="quick-link__description">Identitas dan sejarah sekolah</span>
                 </a>
                 @endif
+                <a href="{{ route('ppdb.index') }}" class="quick-link">
+                    <span class="quick-link__tag">Layanan</span>
+                    <span class="quick-link__label">PPDB</span>
+                    <span class="quick-link__description">Pendaftaran dan lacak status calon siswa</span>
+                </a>
+                <a href="{{ route('complaints.index') }}" class="quick-link">
+                    <span class="quick-link__tag">Layanan</span>
+                    <span class="quick-link__label">Kritik &amp; Pengaduan</span>
+                    <span class="quick-link__description">Sampaikan masukan, boleh anonim</span>
+                </a>
                 <a href="{{ route('posts.index') }}" class="quick-link">
                     <span class="quick-link__tag">Informasi</span>
                     <span class="quick-link__label">Berita</span>
@@ -319,11 +335,6 @@
                     <span class="quick-link__tag">Galeri</span>
                     <span class="quick-link__label">Galeri Video</span>
                     <span class="quick-link__description">Video resmi dari YouTube</span>
-                </a>
-                <a href="{{ route('search.index') }}" class="quick-link">
-                    <span class="quick-link__tag">Cari</span>
-                    <span class="quick-link__label">Pencarian</span>
-                    <span class="quick-link__description">Cari informasi lintas halaman</span>
                 </a>
                 <a href="{{ route('contact.index') }}" class="quick-link">
                     <span class="quick-link__tag">Kontak</span>
@@ -696,11 +707,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const dots = carousel.querySelectorAll('.hero-carousel__dot');
     const prevBtn = carousel.querySelector('.hero-carousel__btn--prev');
     const nextBtn = carousel.querySelector('.hero-carousel__btn--next');
+    const toggleBtn = carousel.querySelector('.hero-carousel__btn--toggle');
 
     let currentIndex = 0;
     let autoplayInterval = parseInt(carousel.dataset.carouselInterval) || 6500;
     let isPaused = false;
     let autoplayTimer = null;
+    // Set by the pause button or reduced-motion preference; hover/focus never override it.
+    let userPaused = false;
 
     function showSlide(index) {
         slides.forEach((s, i) => {
@@ -737,15 +751,26 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function resumeAutoplay() {
+        if (userPaused) return;
         isPaused = false;
         startAutoplay();
     }
 
     // Controls
     function restartAutoplay() {
-        isPaused = false;
-        startAutoplay();
+        resumeAutoplay();
     }
+
+    function setUserPaused(paused) {
+        userPaused = paused;
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-label', paused ? 'Lanjutkan putar otomatis' : 'Jeda putar otomatis');
+            toggleBtn.querySelector('i').className = paused ? 'fas fa-play' : 'fas fa-pause';
+        }
+        if (paused) { pauseAutoplay(); } else { resumeAutoplay(); }
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', function () { setUserPaused(!userPaused); });
 
     if (prevBtn) prevBtn.addEventListener('click', function () { prevSlide(); restartAutoplay(); });
     if (nextBtn) nextBtn.addEventListener('click', function () { nextSlide(); restartAutoplay(); });
@@ -780,13 +805,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // Reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (prefersReducedMotion.matches) {
-        pauseAutoplay();
+        setUserPaused(true);
     }
     prefersReducedMotion.addEventListener('change', function (e) {
-        if (e.matches) { pauseAutoplay(); } else { resumeAutoplay(); }
+        setUserPaused(e.matches);
     });
 
-    // Start
+    // Start: hide inactive slides from assistive technology right away
+    showSlide(0);
     startAutoplay();
 });
 </script>

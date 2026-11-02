@@ -191,6 +191,10 @@ document.querySelectorAll('[data-school-chatbot]').forEach((widget) => {
                 headers,
                 body: isFormData ? payload : JSON.stringify(payload),
             });
+            if (response.status === 429) {
+                throw new Error('Terlalu banyak pesan dalam waktu singkat. Tunggu sekitar satu menit, lalu coba lagi.');
+            }
+
             const data = await response.json();
             pending.remove();
 

@@ -5,19 +5,45 @@ namespace App\Services\Dashboard;
 use App\Enums\AchievementStatus;
 use App\Enums\AgendaStatus;
 use App\Enums\AnnouncementStatus;
+use App\Enums\ComplaintStatus;
 use App\Enums\DownloadStatus;
+use App\Enums\PpdbApplicantStatus;
 use App\Models\Achievement;
 use App\Models\Agenda;
 use App\Models\Announcement;
 use App\Models\Category;
+use App\Models\ComplaintTicket;
 use App\Models\Download;
 use App\Models\Facility;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\PpdbApplicant;
 use App\Models\StaffMember;
 
 class DashboardService
 {
+    /**
+     * Get PPDB and complaint counts that still need an admin's attention.
+     *
+     * @return array<string, int>
+     */
+    public function getServiceQueue(): array
+    {
+        return [
+            'newComplaints' => ComplaintTicket::where('status', ComplaintStatus::Received)->count(),
+            'openComplaints' => ComplaintTicket::whereIn('status', [
+                ComplaintStatus::Verified,
+                ComplaintStatus::InProgress,
+            ])->count(),
+            'newApplicants' => PpdbApplicant::where('status', PpdbApplicantStatus::Submitted)->count(),
+            'reviewApplicants' => PpdbApplicant::whereIn('status', [
+                PpdbApplicantStatus::UnderReview,
+                PpdbApplicantStatus::NeedsRevision,
+                PpdbApplicantStatus::Verified,
+            ])->count(),
+        ];
+    }
+
     /**
      * Get all dashboard statistics with a single pass per model.
      *

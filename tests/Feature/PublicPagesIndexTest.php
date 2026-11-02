@@ -92,6 +92,38 @@ class PublicPagesIndexTest extends TestCase
         $this->get(route('pages.show', $draft))->assertNotFound();
     }
 
+    public function test_admin_page_list_does_not_present_draft_path_as_a_live_url(): void
+    {
+        $admin = User::factory()->create(['is_active' => true]);
+        Page::factory()->create(['title' => 'Masih Draf', 'slug' => 'masih-draf']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.pages.index'))
+            ->assertOk()
+            ->assertSee('URL publik aktif setelah halaman diterbitkan.')
+            ->assertDontSee('/halaman/masih-draf');
+    }
+
+    public function test_empty_state_suggestions_skip_the_current_page_and_render_no_blank_note(): void
+    {
+        $response = $this->get(route('staff-members.index'))->assertOk();
+
+        preg_match('/<div class="empty-state__suggestions"[^>]*>(.*?)<\/div>/s', $response->getContent(), $matches);
+        $this->assertNotEmpty($matches);
+        $this->assertStringNotContainsString(route('staff-members.index'), $matches[1]);
+        $this->assertStringContainsString(route('contact.index'), $matches[1]);
+        $response->assertDontSee('<p class="empty-state__note"></p>', false);
+    }
+
+    public function test_filtered_empty_state_offers_reset_and_home(): void
+    {
+        $this->get(route('staff-members.index', ['type' => 'teacher']))
+            ->assertOk()
+            ->assertSee('Profil guru belum tersedia')
+            ->assertSee('Kembali ke Beranda')
+            ->assertSee('Lihat Semua');
+    }
+
     public function test_guest_cannot_use_admin_page_preview(): void
     {
         $draft = Page::factory()->create(['slug' => 'masih-draf']);

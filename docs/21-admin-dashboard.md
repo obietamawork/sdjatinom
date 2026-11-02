@@ -16,6 +16,19 @@ Hanya dapat dibuka admin authenticated.
 
 `App\Services\Dashboard\DashboardService` menyediakan data statistik.
 
+### Perlu Ditindaklanjuti
+
+Baris pertama dasbor. Setiap kartu menautkan ke daftar yang sudah difilter.
+
+| Card | Sumber |
+|---|---|
+| Pengaduan baru | `ComplaintTicket` status `new` |
+| Pengaduan diproses | `ComplaintTicket` status `verified` atau `in_progress` |
+| Pendaftar PPDB baru | `PpdbApplicant` status `submitted` |
+| PPDB dalam peninjauan | `PpdbApplicant` status `under_review`, `needs_revision`, atau `verified` |
+
+Sumber: `DashboardService::getServiceQueue()`.
+
 ### Ringkasan Cards
 
 | Card | Sumber |

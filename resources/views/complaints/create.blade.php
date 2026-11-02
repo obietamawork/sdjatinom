@@ -17,6 +17,7 @@
 
     <form method="POST" action="{{ route('complaints.store') }}" enctype="multipart/form-data" class="ppdb-form complaint-form">
         @csrf
+        <x-public.honeypot />
 
         <section class="ppdb-form__section" aria-labelledby="complaint-identity-title">
             <div class="ppdb-form__heading">

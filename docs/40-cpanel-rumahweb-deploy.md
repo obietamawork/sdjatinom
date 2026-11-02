@@ -120,6 +120,35 @@ Tanpa SSH, cache konfigurasi tidak dipakai, jadi perubahan `.env` langsung berla
   dokumen, dan pengaduan dengan lampiran. Pastikan setelah itu gambar tampil dan
   file dokumen **tidak** bisa dibuka lewat URL publik.
 
+## 9. Cron harian (wajib)
+
+Draf PPDB yang tidak pernah dikirim menyimpan scan Kartu Keluarga dan Akta.
+Draf yang lebih tua dari `PPDB_DRAFT_TTL_HOURS` (bawaan 48 jam) dihapus otomatis
+beserta berkasnya oleh scheduler Laravel. Di cPanel → **Cron Jobs**, tambahkan:
+
+- Common Settings: **Once Per Day** (atau setiap jam)
+- Command (ganti `<akun>` dan path PHP sesuai MultiPHP, misalnya `/usr/local/bin/ea-php83`):
+
+```text
+/usr/local/bin/ea-php83 /home/<akun>/sdn1jatinom-app/artisan schedule:run >> /dev/null 2>&1
+```
+
+Tanpa cron ini, draf lama tidak pernah terhapus.
+
+## Memperbarui kode (redeploy)
+
+Saat ada versi baru, unggah ulang **tanpa menimpa data server**:
+
+1. Backup dulu (lihat bagian Backup).
+2. Zip `sdn1jatinom-app` dan `public_html` versi baru **tanpa** `.env`,
+   `storage/app` (berkas unggahan), dan `public_html/media` (foto).
+3. Upload dan Extract di `/home/<akun>/`, timpa berkas lama.
+4. Hapus isi cache agar tampilan dan rute baru terbaca:
+   - semua `*.php` di `sdn1jatinom-app/storage/framework/views/`
+   - semua `*.php` di `sdn1jatinom-app/bootstrap/cache/` (dibuat ulang otomatis)
+5. Jika ada migrasi baru, impor SQL migrasi yang disertakan bersama rilis.
+6. Cek: buka `/halaman` (harus tampil, bukan 404) dan beberapa halaman utama.
+
 ## Backup
 
 Unduh berkala dari cPanel: **Backup** (database) dan folder

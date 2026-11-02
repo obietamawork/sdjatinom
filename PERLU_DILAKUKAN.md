@@ -105,6 +105,11 @@ Website hanya menggunakan email. Tidak ada integrasi WhatsApp API.
 - [ ] Pastikan dokumen PPDB dan lampiran pengaduan berada di luar `public_html`.
 - [ ] Isi `.env` server berdasarkan `.env.production.example`.
 - [ ] Jalankan `php artisan deployment:audit --production` sampai tidak ada kegagalan.
+- [ ] Tambahkan Cron Job harian `artisan schedule:run` di cPanel agar draf PPDB
+  terbengkalai (berisi KK dan akta) terhapus otomatis. Lihat
+  `docs/40-cpanel-rumahweb-deploy.md` bagian 9.
+- [ ] Arahkan `www.sdn1jatinom.sch.id` ke `https://sdn1jatinom.sch.id` (cPanel →
+  Domains → Redirects, 301) agar tidak ada dua alamat situs.
 
 ### 7. Siapkan OpenRouter produksi
 
@@ -118,6 +123,11 @@ Website hanya menggunakan email. Tidak ada integrasi WhatsApp API.
 Model yang saat ini dikonfigurasi adalah
 `nvidia/nemotron-3-ultra-550b-a55b:free`. Ketersediaan model gratis dapat berubah,
 sehingga harus diperiksa lagi pada hari deployment.
+
+- [ ] Untuk chatbot PPDB dan pengaduan, pilih model **berbayar** dengan kebijakan
+  tanpa pencatatan/pelatihan data (isi `AI_MODEL_PPDB` dan `AI_MODEL_COMPLAINT`).
+  Endpoint gratis umumnya mensyaratkan izin pencatatan prompt oleh penyedia.
+  `deployment:audit` akan memberi peringatan selama model `:free` masih dipakai.
 
 ### 8. Amankan akun admin
 

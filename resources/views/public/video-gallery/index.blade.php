@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Galeri Video')
+@section('meta_description', 'Video kegiatan resmi SD Negeri 1 Jatinom dari kanal YouTube sekolah.')
 
 @section('content')
     <x-public.breadcrumb :links="[

@@ -20,8 +20,30 @@
         @endif
     </div>
 
+    {{-- Service queue: submissions waiting for the admin --}}
+    <h2 class="h6 fw-bold small text-muted text-uppercase mb-2">Perlu Ditindaklanjuti</h2>
+    <div class="admin-stats">
+        <a href="{{ route('admin.complaints.index', ['status' => \App\Enums\ComplaintStatus::Received->value]) }}" class="admin-stats__tile admin-stats__tile--link">
+            <div class="admin-stats__label">Pengaduan baru</div>
+            <div class="admin-stats__value {{ $serviceQueue['newComplaints'] > 0 ? 'admin-stats__value--accent' : '' }}">{{ $serviceQueue['newComplaints'] }}</div>
+        </a>
+        <a href="{{ route('admin.complaints.index') }}" class="admin-stats__tile admin-stats__tile--link">
+            <div class="admin-stats__label">Pengaduan diproses</div>
+            <div class="admin-stats__value">{{ $serviceQueue['openComplaints'] }}</div>
+        </a>
+        <a href="{{ route('admin.ppdb.applicants.index', ['status' => \App\Enums\PpdbApplicantStatus::Submitted->value]) }}" class="admin-stats__tile admin-stats__tile--link">
+            <div class="admin-stats__label">Pendaftar PPDB baru</div>
+            <div class="admin-stats__value {{ $serviceQueue['newApplicants'] > 0 ? 'admin-stats__value--accent' : '' }}">{{ $serviceQueue['newApplicants'] }}</div>
+        </a>
+        <a href="{{ route('admin.ppdb.applicants.index') }}" class="admin-stats__tile admin-stats__tile--link">
+            <div class="admin-stats__label">PPDB dalam peninjauan</div>
+            <div class="admin-stats__value">{{ $serviceQueue['reviewApplicants'] }}</div>
+        </a>
+    </div>
+
     {{-- Summary Cards --}}
-    <div class="admin-stats" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+    <h2 class="h6 fw-bold small text-muted text-uppercase mb-2">Konten Situs</h2>
+    <div class="admin-stats">
         <div class="admin-stats__tile"><div class="admin-stats__label">Halaman</div><div class="admin-stats__value">{{ $stats['totalPages'] }}</div></div>
         <div class="admin-stats__tile"><div class="admin-stats__label">Berita</div><div class="admin-stats__value">{{ $stats['totalPosts'] }}</div></div>
         <div class="admin-stats__tile"><div class="admin-stats__label">Kategori</div><div class="admin-stats__value">{{ $stats['totalCategories'] }}</div></div>

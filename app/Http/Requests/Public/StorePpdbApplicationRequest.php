@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Public;
 
 use App\Enums\PpdbDocumentType;
+use App\Http\Requests\Public\Concerns\RejectsHoneypot;
 use App\Models\PpdbDocument;
 use App\Models\PpdbPeriod;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,6 +12,8 @@ use Illuminate\Validation\Rules\File;
 
 class StorePpdbApplicationRequest extends FormRequest
 {
+    use RejectsHoneypot;
+
     public function authorize(): bool
     {
         return true;

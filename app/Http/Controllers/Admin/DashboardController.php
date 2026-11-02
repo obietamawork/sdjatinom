@@ -15,6 +15,7 @@ class DashboardController extends Controller
     public function index(DashboardService $dashboardService, SiteSettingService $settingsService): View
     {
         $stats = $dashboardService->getStats();
+        $serviceQueue = $dashboardService->getServiceQueue();
         $upcomingAgendas = $dashboardService->getUpcomingAgendas();
         $activeAnnouncements = $dashboardService->getActiveAnnouncements();
         $recentPosts = $dashboardService->getRecentPosts();
@@ -22,6 +23,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'stats',
+            'serviceQueue',
             'upcomingAgendas',
             'activeAnnouncements',
             'recentPosts',

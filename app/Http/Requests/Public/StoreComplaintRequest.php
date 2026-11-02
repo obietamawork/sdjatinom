@@ -4,12 +4,15 @@ namespace App\Http\Requests\Public;
 
 use App\Enums\ComplaintCategory;
 use App\Enums\ComplaintSubmissionType;
+use App\Http\Requests\Public\Concerns\RejectsHoneypot;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 
 class StoreComplaintRequest extends FormRequest
 {
+    use RejectsHoneypot;
+
     public function authorize(): bool
     {
         return true;

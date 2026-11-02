@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Galeri Foto')
+@section('meta_description', 'Album foto kegiatan dan momen sekolah SD Negeri 1 Jatinom.')
 
 @section('content')
     <x-public.breadcrumb :links="[

@@ -62,9 +62,15 @@
                                 <tr>
                                     <td class="ps-3 fw-medium">{{ $page->title }}</td>
                                     <td>
-                                        <code>/halaman/{{ $page->slug }}</code>
                                         @if ($page->isPubliclyVisible())
+                                            <code>/halaman/{{ $page->slug }}</code>
                                             <div class="small"><a href="{{ route('pages.show', $page) }}" target="_blank" rel="noopener">{{ route('pages.show', $page) }}</a></div>
+                                        @else
+                                            <span class="text-muted">{{ $page->slug }}</span>
+                                            <div class="small text-muted">
+                                                <i class="fas fa-lock me-1" aria-hidden="true"></i>URL publik aktif setelah halaman diterbitkan.
+                                                <a href="{{ route('admin.pages.preview', $page) }}" target="_blank" rel="noopener">Pratinjau</a>
+                                            </div>
                                         @endif
                                     </td>
                                     <td>

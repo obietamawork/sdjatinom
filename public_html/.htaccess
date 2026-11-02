@@ -28,6 +28,17 @@
     Require all denied
 </Files>
 
+# Jangan umumkan versi PHP ke publik.
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
+# Kompres halaman HTML dan teks (CSS/JS sudah dikompres hosting).
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml application/xml image/svg+xml
+</IfModule>
+
 # Aset hasil build memakai nama berhash, aman dicache lama.
 <IfModule mod_expires.c>
     ExpiresActive On

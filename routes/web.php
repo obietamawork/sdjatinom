@@ -91,7 +91,7 @@ Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index'
 Route::prefix('pengaduan')->name('complaints.')->controller(ComplaintController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/kirim', 'create')->name('create');
-    Route::post('/kirim', 'store')->name('store');
+    Route::post('/kirim', 'store')->middleware('throttle:10,10')->name('store');
     Route::get('/berhasil', 'success')->name('success');
     Route::get('/lacak', 'tracking')->name('tracking');
     Route::post('/lacak', 'track')->middleware('throttle:10,1')->name('track');
@@ -101,9 +101,9 @@ Route::prefix('pengaduan')->name('complaints.')->controller(ComplaintController:
 Route::prefix('ppdb')->name('ppdb.')->controller(PpdbController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/daftar', 'create')->name('create');
-    Route::post('/daftar', 'store')->name('store');
+    Route::post('/daftar', 'store')->middleware('throttle:30,10')->name('store');
     Route::get('/tinjau', 'review')->name('review');
-    Route::post('/kirim', 'submit')->name('submit');
+    Route::post('/kirim', 'submit')->middleware('throttle:30,10')->name('submit');
     Route::get('/berhasil', 'success')->name('success');
     Route::get('/lacak', 'tracking')->name('tracking');
     Route::post('/lacak', 'track')->middleware('throttle:10,1')->name('track');
@@ -111,7 +111,9 @@ Route::prefix('ppdb')->name('ppdb.')->controller(PpdbController::class)->group(f
 
 // Public AI-assisted search and school information chatbot
 Route::get('/cari', PublicSearchController::class)->name('search.index');
-Route::post('/chatbot/sekolah', PublicSchoolChatbotController::class)->name('chatbot.school');
+Route::post('/chatbot/sekolah', PublicSchoolChatbotController::class)
+    ->middleware('throttle:20,1')
+    ->name('chatbot.school');
 Route::post('/chatbot/ppdb', PpdbChatbotFoundationController::class)
     ->middleware('throttle:20,1')
     ->name('chatbot.ppdb');

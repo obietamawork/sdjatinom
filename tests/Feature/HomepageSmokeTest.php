@@ -16,6 +16,29 @@ class HomepageSmokeTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_homepage_and_footer_link_to_ppdb_and_complaints(): void
+    {
+        $response = $this->get('/')->assertOk();
+
+        preg_match('/<div class="quick-links">(.*?)<\/section>/s', $response->getContent(), $quickLinks);
+        $this->assertNotEmpty($quickLinks);
+        $this->assertStringContainsString(route('ppdb.index'), $quickLinks[1]);
+        $this->assertStringContainsString(route('complaints.index'), $quickLinks[1]);
+
+        preg_match('/<ul class="footer-quick-links">(.*?)<\/ul>/s', $response->getContent(), $footerLinks);
+        $this->assertNotEmpty($footerLinks);
+        $this->assertStringContainsString(route('ppdb.index'), $footerLinks[1]);
+        $this->assertStringContainsString(route('complaints.index'), $footerLinks[1]);
+    }
+
+    public function test_homepage_carousel_offers_a_pause_control(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('hero-carousel__btn--toggle', false)
+            ->assertSee('Jeda putar otomatis');
+    }
+
     public function test_homepage_uses_indonesian_language(): void
     {
         $response = $this->get('/');
