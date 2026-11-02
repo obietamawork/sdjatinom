@@ -55,6 +55,20 @@ class PublicPagesIndexTest extends TestCase
             ->assertDontSee('Lihat semua halaman');
     }
 
+    public function test_pages_index_is_linked_from_navbar_and_footer_even_when_nothing_is_published(): void
+    {
+        $content = $this->get(route('home'))->assertOk()->getContent();
+
+        preg_match('/aria-labelledby="infoDropdown">(.*?)<\/ul>/s', $content, $infoMenu);
+        $this->assertNotEmpty($infoMenu);
+        $this->assertStringContainsString(route('pages.index'), $infoMenu[1]);
+        $this->assertStringContainsString('Halaman Sekolah', $infoMenu[1]);
+
+        preg_match('/<ul class="footer-quick-links">(.*?)<\/ul>/s', $content, $footerLinks);
+        $this->assertNotEmpty($footerLinks);
+        $this->assertStringContainsString(route('pages.index'), $footerLinks[1]);
+    }
+
     public function test_sitemap_includes_pages_index(): void
     {
         $this->get(route('sitemap'))->assertOk()->assertSee(route('pages.index'), false);

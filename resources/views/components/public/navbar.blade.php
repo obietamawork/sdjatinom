@@ -59,8 +59,11 @@
                         <li><a class="dropdown-item {{ request()->routeIs('posts.*') ? 'active' : '' }}" href="{{ route('posts.index') }}">Berita</a></li>
                         <li><a class="dropdown-item {{ request()->routeIs('announcements.*') ? 'active' : '' }}" href="{{ route('announcements.index') }}">Pengumuman</a></li>
                         <li><a class="dropdown-item {{ request()->routeIs('agendas.*') ? 'active' : '' }}" href="{{ route('agendas.index') }}">Agenda</a></li>
-                        @if ($publishedPages->isNotEmpty())
-                            <li><hr class="dropdown-divider"></li>
+                        <li><hr class="dropdown-divider"></li>
+                        @if ($publishedPages->isEmpty())
+                            {{-- Keep /halaman reachable even before any page is published --}}
+                            <li><a class="dropdown-item {{ request()->routeIs('pages.index') ? 'active' : '' }}" href="{{ route('pages.index') }}">Halaman Sekolah</a></li>
+                        @else
                             <li><h6 class="dropdown-header">Halaman Sekolah</h6></li>
                             <li>
                                 <ul class="dropdown-pages-grid">

@@ -32,6 +32,7 @@
                     <li><a href="{{ route('home') }}">Beranda</a></li>
                     <li><a href="{{ route('ppdb.index') }}">PPDB</a></li>
                     <li><a href="{{ route('complaints.index') }}">Kritik &amp; Pengaduan</a></li>
+                    <li><a href="{{ route('pages.index') }}">Halaman Sekolah</a></li>
                     <li><a href="{{ route('posts.index') }}">Berita</a></li>
                     <li><a href="{{ route('announcements.index') }}">Pengumuman</a></li>
                     <li><a href="{{ route('agendas.index') }}">Agenda</a></li>
