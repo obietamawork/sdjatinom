@@ -112,7 +112,13 @@ Weights:
 ## Footer
 
 - Background: `--color-ink` (navy), not brown.
-- Three-column grid: School info (name, tagline, address), Menu quick links, Contact & social.
+- Two areas: school identity (logo, name, tagline, address, contact, social) and
+  grouped links mirroring the navbar — Layanan, Informasi, Direktori, Galeri.
+- Link groups: 4 columns on desktop, 2 columns below 768px (never one long list).
+- Bottom bar: copyright/footer text followed by Pencarian and Kebijakan Privasi,
+  left-aligned so the floating chat button never covers a link.
+- School name uses the body font so the numeral "1" stays legible.
+- Link tap targets at least 24px tall; muted text at least 4.5:1 contrast on navy.
 - Only render sections with data: no phone/email rows when empty, no social section when links empty.
 - No placeholder text or "akan ditambahkan" messages.
 - Social link icons: bordered square, border turns margin red on hover.

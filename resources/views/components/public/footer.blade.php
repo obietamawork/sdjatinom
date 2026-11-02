@@ -1,79 +1,65 @@
 <footer class="site-footer">
     @php
         $footerSettings = app(\App\Services\Settings\SiteSettingService::class)->get();
+        $schoolName = $footerSettings->school_name ?? 'SD Negeri 1 Jatinom';
         $hasSocial = $footerSettings->facebook_url || $footerSettings->instagram_url || $footerSettings->youtube_url;
         $hasContact = $footerSettings->phone || $footerSettings->email || $footerSettings->office_hours;
-        $hasAddress = $footerSettings->address;
-        $hasQuickLinks = true; // Always show quick links
-        $showContactColumn = $hasContact || $hasSocial;
+        // Same grouping as the navbar so visitors find links where they expect them.
+        $linkGroups = [
+            'Layanan' => [
+                'ppdb.index' => 'PPDB',
+                'complaints.index' => 'Kritik & Pengaduan',
+                'contact.index' => 'Kontak',
+            ],
+            'Informasi' => [
+                'posts.index' => 'Berita',
+                'announcements.index' => 'Pengumuman',
+                'agendas.index' => 'Agenda',
+                'pages.index' => 'Halaman Sekolah',
+            ],
+            'Direktori' => [
+                'staff-members.index' => 'Guru dan Staf',
+                'facilities.index' => 'Fasilitas',
+                'achievements.index' => 'Prestasi',
+                'downloads.index' => 'Unduhan',
+            ],
+            'Galeri' => [
+                'photo-gallery.index' => 'Galeri Foto',
+                'video-gallery.index' => 'Galeri Video',
+            ],
+        ];
     @endphp
     <div class="container">
-        <div class="row g-4">
-            {{-- School Info --}}
-            <div class="col-lg-4 col-md-12">
-                <div class="site-footer__identity">
+        <div class="site-footer__grid">
+            {{-- School identity, address, contact, and social --}}
+            <div class="site-footer__brand">
+                <a href="{{ route('home') }}" class="site-footer__identity">
                     <x-brand-logo alt="" class="site-footer__logo" />
-                    <h2>{{ $footerSettings->school_name ?? 'SD Negeri 1 Jatinom' }}</h2>
-                </div>
+                    <span class="site-footer__name">{{ $schoolName }}</span>
+                </a>
                 @if ($footerSettings->tagline)
-                    <p class="mb-2 small site-footer__tagline">{{ $footerSettings->tagline }}</p>
+                    <p class="site-footer__tagline">{{ $footerSettings->tagline }}</p>
                 @endif
-                @if ($hasAddress)
+                @if ($footerSettings->address)
                     <address>
                         {!! nl2br(e($footerSettings->address)) !!}
                     </address>
                 @endif
-            </div>
-
-            {{-- Quick Links --}}
-            <div class="{{ $showContactColumn ? 'col-lg-5' : 'col-lg-8' }} col-md-7 col-sm-12">
-                <h2>Menu</h2>
-                <ul class="footer-quick-links">
-                    <li><a href="{{ route('home') }}">Beranda</a></li>
-                    <li><a href="{{ route('ppdb.index') }}">PPDB</a></li>
-                    <li><a href="{{ route('complaints.index') }}">Kritik &amp; Pengaduan</a></li>
-                    <li><a href="{{ route('pages.index') }}">Halaman Sekolah</a></li>
-                    <li><a href="{{ route('posts.index') }}">Berita</a></li>
-                    <li><a href="{{ route('announcements.index') }}">Pengumuman</a></li>
-                    <li><a href="{{ route('agendas.index') }}">Agenda</a></li>
-                    <li><a href="{{ route('staff-members.index') }}">Guru dan Staf</a></li>
-                    <li><a href="{{ route('facilities.index') }}">Fasilitas</a></li>
-                    <li><a href="{{ route('achievements.index') }}">Prestasi</a></li>
-                    <li><a href="{{ route('downloads.index') }}">Unduhan</a></li>
-                    <li><a href="{{ route('photo-gallery.index') }}">Galeri Foto</a></li>
-                    <li><a href="{{ route('video-gallery.index') }}">Galeri Video</a></li>
-                    <li><a href="{{ route('search.index') }}">Pencarian</a></li>
-                    <li><a href="{{ route('contact.index') }}">Kontak</a></li>
-                    <li><a href="{{ route('privacy.index') }}">Kebijakan Privasi</a></li>
-                </ul>
-            </div>
-
-            {{-- Contact & Social --}}
-            @if ($showContactColumn)
-            <div class="col-lg-3 col-md-5 col-sm-12">
                 @if ($hasContact)
-                    <h2>Kontak</h2>
-                    @if ($footerSettings->phone)
-                        <p class="mb-1">
-                            <i class="fas fa-phone me-1" aria-hidden="true"></i>
-                            {{ $footerSettings->phone }}
-                        </p>
-                    @endif
-                    @if ($footerSettings->email)
-                        <p class="mb-1">
-                            <i class="fas fa-envelope me-1" aria-hidden="true"></i>
-                            {{ $footerSettings->email }}
-                        </p>
-                    @endif
-                    @if ($footerSettings->office_hours)
-                        <p class="mb-1 small">
-                            <i class="fas fa-clock me-1" aria-hidden="true"></i>
-                            {{ $footerSettings->office_hours }}
-                        </p>
-                    @endif
+                    <ul class="site-footer__contact">
+                        @if ($footerSettings->phone)
+                            <li><i class="fas fa-phone" aria-hidden="true"></i>{{ $footerSettings->phone }}</li>
+                        @endif
+                        @if ($footerSettings->email)
+                            <li><i class="fas fa-envelope" aria-hidden="true"></i>{{ $footerSettings->email }}</li>
+                        @endif
+                        @if ($footerSettings->office_hours)
+                            <li><i class="fas fa-clock" aria-hidden="true"></i>{{ $footerSettings->office_hours }}</li>
+                        @endif
+                    </ul>
                 @endif
                 @if ($hasSocial)
-                    <div class="mt-2">
+                    <div class="site-footer__social">
                         <h2>Ikuti Kami</h2>
                         <div class="footer-social-links">
                             @if ($footerSettings->facebook_url)
@@ -95,16 +81,34 @@
                     </div>
                 @endif
             </div>
-            @endif
+
+            {{-- Grouped site links --}}
+            <nav class="site-footer__nav" aria-label="Tautan footer">
+                @foreach ($linkGroups as $heading => $links)
+                    <div>
+                        <h2>{{ $heading }}</h2>
+                        <ul class="footer-links">
+                            @foreach ($links as $routeName => $label)
+                                <li><a href="{{ route($routeName) }}">{{ $label }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </nav>
         </div>
+
         <div class="footer-bottom">
             <p class="mb-0">
                 @if ($footerSettings->footer_text)
                     {!! nl2br(e($footerSettings->footer_text)) !!}
                 @else
-                    &copy; {{ date('Y') }} {{ $footerSettings->school_name ?? 'SD Negeri 1 Jatinom' }}. Hak cipta dilindungi undang-undang.
+                    &copy; {{ date('Y') }} {{ $schoolName }}. Hak cipta dilindungi undang-undang.
                 @endif
             </p>
+            <ul class="footer-bottom__links">
+                <li><a href="{{ route('search.index') }}">Pencarian</a></li>
+                <li><a href="{{ route('privacy.index') }}">Kebijakan Privasi</a></li>
+            </ul>
         </div>
     </div>
 </footer>

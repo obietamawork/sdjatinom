@@ -25,7 +25,7 @@ class HomepageSmokeTest extends TestCase
         $this->assertStringContainsString(route('ppdb.index'), $quickLinks[1]);
         $this->assertStringContainsString(route('complaints.index'), $quickLinks[1]);
 
-        preg_match('/<ul class="footer-quick-links">(.*?)<\/ul>/s', $response->getContent(), $footerLinks);
+        preg_match('/<nav class="site-footer__nav"[^>]*>(.*?)<\/nav>/s', $response->getContent(), $footerLinks);
         $this->assertNotEmpty($footerLinks);
         $this->assertStringContainsString(route('ppdb.index'), $footerLinks[1]);
         $this->assertStringContainsString(route('complaints.index'), $footerLinks[1]);

@@ -64,7 +64,7 @@ class PublicPagesIndexTest extends TestCase
         $this->assertStringContainsString(route('pages.index'), $infoMenu[1]);
         $this->assertStringContainsString('Halaman Sekolah', $infoMenu[1]);
 
-        preg_match('/<ul class="footer-quick-links">(.*?)<\/ul>/s', $content, $footerLinks);
+        preg_match('/<nav class="site-footer__nav"[^>]*>(.*?)<\/nav>/s', $content, $footerLinks);
         $this->assertNotEmpty($footerLinks);
         $this->assertStringContainsString(route('pages.index'), $footerLinks[1]);
     }
