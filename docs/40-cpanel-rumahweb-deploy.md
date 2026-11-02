@@ -140,12 +140,16 @@ Tanpa cron ini, draf lama tidak pernah terhapus.
 Saat ada versi baru, unggah ulang **tanpa menimpa data server**:
 
 1. Backup dulu (lihat bagian Backup).
-2. Zip `sdn1jatinom-app` dan `public_html` versi baru **tanpa** `.env`,
-   `storage/app` (berkas unggahan), dan `public_html/media` (foto).
-3. Upload dan Extract di `/home/<akun>/`, timpa berkas lama.
-4. Hapus isi cache agar tampilan dan rute baru terbaca:
-   - semua `*.php` di `sdn1jatinom-app/storage/framework/views/`
-   - semua `*.php` di `sdn1jatinom-app/bootstrap/cache/` (dibuat ulang otomatis)
+2. Siapkan **dua zip berisi isi folder** (tanpa folder induk), tanpa `.env`,
+   `vendor` (jika `composer.lock` tidak berubah), `storage`, dan `public_html/media`:
+   - `1-isi-public_html.zip` → upload dan Extract **di dalam** `public_html`
+   - `2-isi-sdn1jatinom-app.zip` → upload dan Extract **di dalam** `sdn1jatinom-app`
+
+   Periksa kotak tujuan di dialog Extract sebelum menekan tombolnya.
+3. **Jangan menghapus `public_html/build` sebelum ekstrak.** Tanpa `build/manifest.json`
+   semua halaman error 500 ("Vite manifest not found"). Ekstrak langsung menimpa
+   manifest; aset lama berhash boleh tetap ada.
+4. Hapus semua `*.php` di `sdn1jatinom-app/storage/framework/views/` agar tampilan baru terbaca.
 5. Jika ada migrasi baru, impor SQL migrasi yang disertakan bersama rilis.
 6. Cek: buka `/halaman` (harus tampil, bukan 404) dan beberapa halaman utama.
 
