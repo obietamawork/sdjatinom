@@ -77,6 +77,20 @@ Allowed public sources:
 
 No arbitrary table or column selection is exposed to the model.
 
+### Category questions
+
+Visitors ask about a whole category ("Fasilitas apa saja?", "Siapa saja guru di sini?").
+Those records rarely contain the question words, so keyword matching alone missed them
+and the AI only received "see the Fasilitas page". When the question matches a
+navigation intent for a content module (staff, news, announcements, agenda, facilities,
+achievements, downloads), retrieval also loads that module's public records in its
+normal display order (max 10, same visibility scopes) and lists them in the navigation
+source excerpt.
+
+Without AI (no API key, provider error, rate limit), the chatbot answers list questions
+from those records: "Fasilitas yang tercatat di website sekolah: A, B. Detail lengkap ada
+di halaman Fasilitas." An empty category keeps the existing pointer to its page.
+
 ## AI Content Assistant
 
 Route: `POST /admin/ai/content-assistant`
@@ -106,7 +120,7 @@ Route: `GET /cari?q=...`
 
 Controller: `App\Http\Controllers\PublicSearchController`
 
-Search always returns database results from grounded retrieval. When AI is available, it adds a short summary and normalized query. When AI fails or is disabled, the page still shows database results.
+Search always returns database results from grounded retrieval. When AI is available, it adds a short summary and normalized query. When AI fails or is disabled, the page still shows database results with a neutral note; the technical fallback reason is visible only in the admin AI usage audit, never to visitors.
 
 ## UI/UX Updates
 

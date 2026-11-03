@@ -320,7 +320,8 @@ class Phase8AiFeaturesTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Visi dan Misi')
-            ->assertSee('pencarian database');
+            ->assertSee('hasil langsung dari konten resmi')
+            ->assertDontSee('Kode fallback');
     }
 
     public function test_ai_search_uses_official_school_context_for_identity_query(): void

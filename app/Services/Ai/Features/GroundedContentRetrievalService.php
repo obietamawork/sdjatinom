@@ -20,6 +20,12 @@ use Illuminate\Support\Str;
 class GroundedContentRetrievalService
 {
     /**
+     * Score for records pulled in because the question names their category.
+     * Below navigation (50) and the PPDB period (70), above keyword matches.
+     */
+    private const CATEGORY_SCORE = 30;
+
+    /**
      * @return array<int, AiSource>
      */
     public function search(string $query, int $limit = 5): array
@@ -35,9 +41,14 @@ class GroundedContentRetrievalService
             return [];
         }
 
-        $sources = $this->navigationSources($normalized);
+        // "Fasilitas apa saja?" names a category; its records rarely contain the
+        // question words, so fetch them by category instead of by keyword.
+        $categoryRecords = $this->categoryRecords($this->navigationIntent($normalized));
+
+        $sources = $this->navigationSources($normalized, $categoryRecords);
 
         $sources = $sources
+            ->merge($categoryRecords)
             ->merge($this->ppdbPeriod($normalized))
             ->merge($this->siteSettings($terms))
             ->merge($this->pages($terms))
@@ -55,9 +66,45 @@ class GroundedContentRetrievalService
 
         return $sources
             ->sortByDesc(fn (AiSource $source) => $source->score)
+            // A record found both by category and by keyword appears once.
+            ->unique(fn (AiSource $source) => $source->url.'|'.$source->title)
             ->take($limit)
             ->values()
             ->all();
+    }
+
+    /**
+     * Titles of the public records in the category a question asks about,
+     * used to answer list questions when AI is unavailable.
+     *
+     * @return array<int, string>
+     */
+    public function categoryTitles(?string $intent, int $limit = 8): array
+    {
+        return $this->categoryRecords($intent)
+            ->take($limit)
+            ->map(fn (AiSource $source) => $source->title)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Public records of the content module that matches a navigation intent.
+     *
+     * @return Collection<int, AiSource>
+     */
+    private function categoryRecords(?string $intent): Collection
+    {
+        return match ($intent) {
+            'staff' => $this->staffMembers(null),
+            'news' => $this->posts(null),
+            'announcements' => $this->announcements(null),
+            'agenda' => $this->agendas(null),
+            'facilities' => $this->facilities(null),
+            'achievements' => $this->achievements(null),
+            'downloads' => $this->downloads(null),
+            default => collect(),
+        };
     }
 
     /**
@@ -155,9 +202,10 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  Collection<int, AiSource>|null  $categoryRecords
      * @return Collection<int, AiSource>
      */
-    private function navigationSources(string $query): Collection
+    private function navigationSources(string $query, ?Collection $categoryRecords = null): Collection
     {
         $intent = $this->navigationIntent($query);
 
@@ -247,12 +295,24 @@ class GroundedContentRetrievalService
         ];
 
         $source = $sources[$intent];
+        $excerpt = $source['excerpt'];
+
+        // Give the AI the category's actual records, not just a pointer to the page.
+        if ($categoryRecords !== null && $categoryRecords->isNotEmpty()) {
+            $excerpt .= "\nData yang dipublikasikan di website:\n".$categoryRecords
+                ->map(function (AiSource $record) {
+                    $detail = Str::limit(trim(Str::after($record->excerpt, $record->title)), 100, '…');
+
+                    return '- '.$record->title.($detail !== '' ? ": {$detail}" : '');
+                })
+                ->implode("\n");
+        }
 
         return collect([new AiSource(
             title: $source['title'],
             type: $source['type'],
             url: $source['url'],
-            excerpt: $source['excerpt'],
+            excerpt: $excerpt,
             score: 50,
         )]);
     }
@@ -449,15 +509,17 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  array<int, string>|null  $terms  Null lists the latest records instead of matching.
      * @return Collection<int, AiSource>
      */
-    private function posts(array $terms): Collection
+    private function posts(?array $terms): Collection
     {
-        return Post::query()
+        $query = Post::query()
             ->with('category')
             ->whereHas('category', fn (Builder $query) => $query->where('is_active', true))
-            ->published()
-            ->where(fn (Builder $query) => $this->applyLikeTerms($query, ['title', 'excerpt', 'content'], $terms))
+            ->published();
+
+        return $this->matchOrList($query, $terms, ['title', 'excerpt', 'content'], fn (Builder $query) => $query->latestPublished())
             ->limit(10)
             ->get()
             ->map(fn (Post $post) => new AiSource(
@@ -470,13 +532,12 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  array<int, string>|null  $terms  Null lists current announcements instead of matching.
      * @return Collection<int, AiSource>
      */
-    private function announcements(array $terms): Collection
+    private function announcements(?array $terms): Collection
     {
-        return Announcement::query()
-            ->currentlyVisible()
-            ->where(fn (Builder $query) => $this->applyLikeTerms($query, ['title', 'summary', 'content'], $terms))
+        return $this->matchOrList(Announcement::query()->currentlyVisible(), $terms, ['title', 'summary', 'content'], fn (Builder $query) => $query->publicOrdered())
             ->limit(10)
             ->get()
             ->map(fn (Announcement $announcement) => new AiSource(
@@ -489,13 +550,14 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  array<int, string>|null  $terms  Null lists upcoming agendas instead of matching.
      * @return Collection<int, AiSource>
      */
-    private function agendas(array $terms): Collection
+    private function agendas(?array $terms): Collection
     {
-        return Agenda::query()
-            ->published()
-            ->where(fn (Builder $query) => $this->applyLikeTerms($query, ['title', 'summary', 'description', 'location'], $terms))
+        $upcoming = fn (Builder $query) => $query->where('starts_at', '>=', now()->startOfDay())->upcomingOrdered();
+
+        return $this->matchOrList(Agenda::query()->published(), $terms, ['title', 'summary', 'description', 'location'], $upcoming)
             ->limit(10)
             ->get()
             ->map(fn (Agenda $agenda) => new AiSource(
@@ -508,13 +570,12 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  array<int, string>|null  $terms  Null lists staff in display order instead of matching.
      * @return Collection<int, AiSource>
      */
-    private function staffMembers(array $terms): Collection
+    private function staffMembers(?array $terms): Collection
     {
-        return StaffMember::query()
-            ->publiclyVisible()
-            ->where(fn (Builder $query) => $this->applyLikeTerms($query, ['name', 'position', 'subject_or_duty', 'education', 'bio'], $terms))
+        return $this->matchOrList(StaffMember::query()->publiclyVisible(), $terms, ['name', 'position', 'subject_or_duty', 'education', 'bio'], fn (Builder $query) => $query->ordered())
             ->limit(10)
             ->get()
             ->map(fn (StaffMember $staffMember) => new AiSource(
@@ -527,13 +588,12 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  array<int, string>|null  $terms  Null lists facilities in display order instead of matching.
      * @return Collection<int, AiSource>
      */
-    private function facilities(array $terms): Collection
+    private function facilities(?array $terms): Collection
     {
-        return Facility::query()
-            ->publiclyVisible()
-            ->where(fn (Builder $query) => $this->applyLikeTerms($query, ['name', 'summary', 'description', 'location'], $terms))
+        return $this->matchOrList(Facility::query()->publiclyVisible(), $terms, ['name', 'summary', 'description', 'location'], fn (Builder $query) => $query->ordered())
             ->limit(10)
             ->get()
             ->map(fn (Facility $facility) => new AiSource(
@@ -546,13 +606,12 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  array<int, string>|null  $terms  Null lists achievements in display order instead of matching.
      * @return Collection<int, AiSource>
      */
-    private function achievements(array $terms): Collection
+    private function achievements(?array $terms): Collection
     {
-        return Achievement::query()
-            ->publiclyVisible()
-            ->where(fn (Builder $query) => $this->applyLikeTerms($query, ['title', 'recipient_name', 'organizer', 'summary', 'description'], $terms))
+        return $this->matchOrList(Achievement::query()->publiclyVisible(), $terms, ['title', 'recipient_name', 'organizer', 'summary', 'description'], fn (Builder $query) => $query->ordered())
             ->limit(10)
             ->get()
             ->map(fn (Achievement $achievement) => new AiSource(
@@ -565,13 +624,12 @@ class GroundedContentRetrievalService
     }
 
     /**
+     * @param  array<int, string>|null  $terms  Null lists downloads in display order instead of matching.
      * @return Collection<int, AiSource>
      */
-    private function downloads(array $terms): Collection
+    private function downloads(?array $terms): Collection
     {
-        return Download::query()
-            ->publiclyVisible()
-            ->where(fn (Builder $query) => $this->applyLikeTerms($query, ['title', 'description', 'original_name'], $terms))
+        return $this->matchOrList(Download::query()->publiclyVisible(), $terms, ['title', 'description', 'original_name'], fn (Builder $query) => $query->ordered())
             ->limit(10)
             ->get()
             ->map(fn (Download $download) => new AiSource(
@@ -581,6 +639,23 @@ class GroundedContentRetrievalService
                 excerpt: $this->excerpt([$download->title, $download->description, $download->original_name]),
                 score: $this->score($terms, implode(' ', [$download->title, $download->description, $download->original_name])),
             ));
+    }
+
+    /**
+     * Keep records matching any term, or with null terms ("list the category")
+     * apply the module's public ordering instead.
+     *
+     * @param  array<int, string>|null  $terms
+     * @param  array<int, string>  $columns
+     * @param  callable(Builder): Builder  $listOrder
+     */
+    private function matchOrList(Builder $query, ?array $terms, array $columns, callable $listOrder): Builder
+    {
+        if ($terms === null) {
+            return $listOrder($query);
+        }
+
+        return $query->where(fn (Builder $nested) => $this->applyLikeTerms($nested, $columns, $terms));
     }
 
     /**
@@ -609,8 +684,15 @@ class GroundedContentRetrievalService
     /**
      * @param  array<int, string>  $terms
      */
-    private function score(array $terms, string $content): int
+    /**
+     * @param  array<int, string>|null  $terms  Null marks a category listing.
+     */
+    private function score(?array $terms, string $content): int
     {
+        if ($terms === null) {
+            return self::CATEGORY_SCORE;
+        }
+
         $haystack = Str::lower($content);
 
         return collect($terms)->sum(fn (string $term) => Str::contains($haystack, $term) ? 1 : 0);

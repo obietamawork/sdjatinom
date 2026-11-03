@@ -43,11 +43,9 @@
                 <p>{{ $searchResult['summary'] }}</p>
             </section>
         @elseif ($searchResult['fallback_used'])
+            {{-- The technical fallback reason is recorded in the admin AI usage audit, not shown to visitors. --}}
             <div class="alert alert-light border" role="status">
-                Ringkasan AI tidak tersedia. Hasil di bawah berasal dari pencarian database.
-                @if (! empty($searchResult['fallback_reason']) && $searchResult['fallback_reason'] !== 'no_database_results')
-                    <span class="d-block small text-muted mt-1">Kode fallback: {{ $searchResult['fallback_reason'] }}</span>
-                @endif
+                Menampilkan hasil langsung dari konten resmi website sekolah.
             </div>
         @endif
 

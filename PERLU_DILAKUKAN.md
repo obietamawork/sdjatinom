@@ -120,9 +120,31 @@ Website hanya menggunakan email. Tidak ada integrasi WhatsApp API.
 - [ ] Uji chatbot sekolah, PPDB, pengaduan, pencarian, dan asisten konten.
 - [ ] Uji juga fallback ketika OpenRouter sengaja dinonaktifkan.
 
-Model yang saat ini dikonfigurasi adalah
-`nvidia/nemotron-3-ultra-550b-a55b:free`. Ketersediaan model gratis dapat berubah,
-sehingga harus diperiksa lagi pada hari deployment.
+**Status 3 November 2026:** `.env` server belum berisi `OPENROUTER_API_KEY`, sehingga
+semua fitur AI berjalan dalam mode cadangan ("Kesalahan Konfigurasi"). Langkah aktivasi:
+
+1. Daftar/masuk di openrouter.ai, isi saldo (Credits), lalu buat API key khusus website.
+2. Edit `sdn1jatinom-app/.env` di File Manager:
+
+   ```text
+   AI_ENABLED=true
+   OPENROUTER_API_KEY=<kunci dari OpenRouter>
+   OPENROUTER_MODEL=deepseek/deepseek-v4-flash
+   OPENROUTER_FALLBACK_MODEL=
+   AI_MODEL_CHATBOT=deepseek/deepseek-v4-flash
+   AI_MODEL_CONTENT=deepseek/deepseek-v4-flash
+   AI_MODEL_SEARCH=deepseek/deepseek-v4-flash
+   AI_MODEL_PPDB=deepseek/deepseek-v4-flash
+   AI_MODEL_COMPLAINT=deepseek/deepseek-v4-flash
+   ```
+
+3. Uji chatbot: tanya "fasilitas apa saja?". Respons tidak boleh lagi berisi kode fallback.
+4. Pantau biaya dan kegagalan di **Admin → Audit Penggunaan AI**.
+
+`deepseek/deepseek-v4-flash` berbayar tetapi sangat murah (sekitar $0,09 per sejuta
+token input pada 3 November 2026). Model `:free` dibatasi kuota harian dan tidak cocok
+untuk data PPDB/pengaduan. Harga dan ketersediaan model dapat berubah; periksa di
+openrouter.ai/models sebelum mengganti.
 
 - [ ] Untuk chatbot PPDB dan pengaduan, pilih model **berbayar** dengan kebijakan
   tanpa pencatatan/pelatihan data (isi `AI_MODEL_PPDB` dan `AI_MODEL_COMPLAINT`).

@@ -12,6 +12,19 @@ use Illuminate\Support\Str;
 
 class SchoolChatbotService
 {
+    /**
+     * Intent => [answer label, public page name] for category list answers.
+     */
+    private const CATEGORY_LABELS = [
+        'staff' => ['Guru dan staf', 'Guru dan Staf'],
+        'news' => ['Berita terbaru', 'Berita'],
+        'announcements' => ['Pengumuman yang berlaku', 'Pengumuman'],
+        'agenda' => ['Agenda mendatang', 'Agenda'],
+        'facilities' => ['Fasilitas', 'Fasilitas'],
+        'achievements' => ['Prestasi', 'Prestasi'],
+        'downloads' => ['Dokumen unduhan', 'Unduhan'],
+    ];
+
     public function __construct(
         private readonly GroundedContentRetrievalService $retrieval,
         private readonly AiManager $ai,
@@ -140,6 +153,16 @@ class SchoolChatbotService
 
     private function fallbackAnswer(?string $intent): ?string
     {
+        // Without AI, a list question is still answered from the database.
+        $titles = $this->retrieval->categoryTitles($intent);
+        $category = self::CATEGORY_LABELS[$intent] ?? null;
+
+        if ($titles !== [] && $category !== null) {
+            [$label, $page] = $category;
+
+            return "{$label} yang tercatat di website sekolah: ".implode(', ', $titles).". Detail lengkap ada di halaman {$page}.";
+        }
+
         return match ($intent) {
             'greeting' => 'Halo! Selamat datang di layanan informasi resmi SD Negeri 1 Jatinom. Ada yang bisa kami bantu?',
             'staff' => 'Informasi guru dan staf dapat dilihat pada halaman Guru dan Staf resmi SD Negeri 1 Jatinom.',
@@ -182,6 +205,7 @@ class SchoolChatbotService
             'Anda adalah asisten informasi resmi SD Negeri 1 Jatinom.',
             'Jawab dalam Bahasa Indonesia yang hangat, ringkas, dan profesional.',
             'Gunakan hanya konteks resmi yang diberikan aplikasi.',
+            'Jika konteks memuat daftar data (misalnya fasilitas, guru, atau prestasi), sebutkan isinya secara ringkas, lalu arahkan ke halaman terkait untuk detail.',
             'Jika konteks berisi tautan navigasi resmi, arahkan pengguna ke halaman tersebut dan jangan mengatakan informasi belum tersedia.',
             'Jangan gunakan Markdown atau menulis URL di field answer; tautan resmi hanya dikirim melalui field sources.',
             'Jika konteks tidak cukup, katakan bahwa informasi belum tersedia di website sekolah.',
