@@ -169,6 +169,12 @@ class OpenRouterProvider implements AiProvider
                 'max_tokens' => $request->maxTokens ?? $defaultMaxTokens,
             ];
 
+            // Reasoning ("thinking") models spend tokens and seconds before answering.
+            // Grounded school Q&A does not need it: off by default, AI_REASONING_ENABLED=true restores it.
+            if (! config('ai.reasoning_enabled', false)) {
+                $payload['reasoning'] = ['enabled' => false];
+            }
+
             $httpResponse = Http::withHeaders([
                 'Authorization' => 'Bearer '.$apiKey,
                 'Content-Type' => 'application/json',
@@ -313,6 +319,13 @@ class OpenRouterProvider implements AiProvider
                 'role' => 'system',
                 'content' => $this->schemaInstruction($request->schema),
             ];
+        }
+
+        // Earlier turns let the model resolve follow-ups ("di mana letaknya?").
+        foreach ($request->history as $turn) {
+            if (in_array($turn['role'] ?? null, ['user', 'assistant'], true) && ($turn['content'] ?? '') !== '') {
+                $messages[] = ['role' => $turn['role'], 'content' => $turn['content']];
+            }
         }
 
         if (! empty($request->userContent)) {

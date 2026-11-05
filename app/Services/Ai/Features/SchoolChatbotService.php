@@ -8,10 +8,16 @@ use App\Enums\ComplaintChatEntryAction;
 use App\Enums\PpdbChatEntryAction;
 use App\Enums\PublicChatbotTool;
 use App\Services\Ai\AiManager;
+use App\Services\Ai\AiSensitiveDataRedactor;
 use Illuminate\Support\Str;
 
 class SchoolChatbotService
 {
+    /**
+     * Turns (question + answer) kept as conversation memory per session.
+     */
+    public const MEMORY_TURNS = 3;
+
     /**
      * Intent => [answer label, public page name] for category list answers.
      */
@@ -28,12 +34,14 @@ class SchoolChatbotService
     public function __construct(
         private readonly GroundedContentRetrievalService $retrieval,
         private readonly AiManager $ai,
+        private readonly AiSensitiveDataRedactor $redactor,
     ) {}
 
     /**
+     * @param  array<int, array{role: string, content: string}>  $history  Earlier turns, oldest first, already redacted.
      * @return array<string, mixed>
      */
-    public function answer(string $question, ?string $sessionHash = null): array
+    public function answer(string $question, ?string $sessionHash = null, array $history = []): array
     {
         $navigationIntent = $this->retrieval->navigationIntent($question);
         $directServiceIntent = $this->retrieval->directServiceIntent($question);
@@ -56,21 +64,29 @@ class SchoolChatbotService
         }
 
         $sources = $this->retrieval->search($question);
+
+        // A follow-up ("di mana letaknya?") has no keywords of its own; search with the previous question too.
+        $previousQuestion = collect($history)->where('role', 'user')->last()['content'] ?? null;
+        if ($sources === [] && $previousQuestion !== null) {
+            $sources = $this->retrieval->search($previousQuestion.' '.$question);
+        }
+
         $sourceLinksEnabled = (bool) config('ai.features.source_links', false);
 
         if ($sources === []) {
-            return $this->conversationalAnswer($question, $sessionHash);
+            return $this->conversationalAnswer($question, $sessionHash, $history);
         }
 
         $response = $this->ai->generate(new AiRequest(
             feature: AiFeature::SchoolChatbot->value,
-            userContent: Str::limit($question, 1000, ''),
+            userContent: $this->forProvider($question),
             systemInstruction: $this->systemInstruction(),
             context: $this->retrieval->toContext($sources),
             schema: $this->schema(),
             metadata: [
                 'session_hash' => $sessionHash,
             ],
+            history: $history,
         ));
 
         if (! $response->success) {
@@ -105,7 +121,7 @@ class SchoolChatbotService
      *
      * @return array<string, mixed>
      */
-    private function conversationalAnswer(string $question, ?string $sessionHash): array
+    private function conversationalAnswer(string $question, ?string $sessionHash, array $history = []): array
     {
         $unavailable = [
             'answer' => 'Maaf, informasi tersebut belum tersedia pada website sekolah. Silakan menghubungi pihak SD Negeri 1 Jatinom.',
@@ -116,13 +132,14 @@ class SchoolChatbotService
 
         $response = $this->ai->generate(new AiRequest(
             feature: AiFeature::SchoolChatbot->value,
-            userContent: Str::limit($question, 1000, ''),
+            userContent: $this->forProvider($question),
             systemInstruction: $this->conversationalInstruction(),
             context: [['title' => 'Layanan website resmi', 'content' => $this->serviceMap()]],
             schema: $this->schema(),
             metadata: [
                 'session_hash' => $sessionHash,
             ],
+            history: $history,
         ));
 
         $answer = $response->success
@@ -204,8 +221,8 @@ class SchoolChatbotService
         return match ($intent) {
             'greeting' => 'Halo! Selamat datang di layanan informasi resmi SD Negeri 1 Jatinom. Ada yang bisa kami bantu?',
             'staff' => 'Informasi guru dan staf dapat dilihat pada halaman Guru dan Staf resmi SD Negeri 1 Jatinom.',
-            'ppdb' => 'Saya dapat membantu pengisian PPDB melalui chat.',
-            'complaint' => 'Saya dapat membantu pengiriman pengaduan melalui chat.',
+            'ppdb' => 'Informasi PPDB tersedia di halaman PPDB. Untuk mengecek status pendaftaran, buka menu Lacak Status PPDB dan masukkan kode pelacakan dari bukti pendaftaran. Data pribadi tidak dapat dicek lewat chat.',
+            'complaint' => 'Pengaduan dapat dikirim melalui halaman Kritik, Saran, dan Pengaduan, boleh anonim. Untuk mengecek status laporan, buka menu Lacak Pengaduan dan masukkan kode pelacakan dari bukti pengiriman.',
             'news' => 'Berita dan artikel terbaru dapat dilihat pada halaman Berita resmi SD Negeri 1 Jatinom.',
             'announcements' => 'Pengumuman resmi sekolah dapat dilihat pada halaman Pengumuman.',
             'agenda' => 'Agenda dan jadwal kegiatan dapat dilihat pada halaman Agenda resmi sekolah.',
@@ -250,6 +267,14 @@ class SchoolChatbotService
             'Jangan membuat data, jadwal, keputusan PPDB, atau status pengaduan.',
             'Balas hanya JSON valid sesuai schema.',
         ]);
+    }
+
+    /**
+     * The visitor's text as sent to the provider: NIK, phone, and email removed.
+     */
+    public function forProvider(string $text): string
+    {
+        return Str::limit($this->redactor->redact($text), 1000, '');
     }
 
     private function conversationalInstruction(): string

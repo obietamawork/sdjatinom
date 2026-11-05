@@ -79,6 +79,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('ai.content-assistant');
         Route::get('ai/usage', [AiUsageLogController::class, 'index'])
             ->name('ai-usage.index');
+        Route::post('ai/usage/test', [AiUsageLogController::class, 'test'])
+            ->middleware('throttle:5,1')
+            ->name('ai-usage.test');
 
         Route::prefix('ppdb')->name('ppdb.')->group(function () {
             Route::resource('periods', PpdbPeriodController::class)->except('show');

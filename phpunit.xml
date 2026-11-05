@@ -19,6 +19,14 @@
     </source>
     <php>
         <server name="APP_ENV" value="testing"/>
+        <server name="AI_ENABLED" value="true"/>
+        <server name="OPENROUTER_MODEL" value="deepseek/deepseek-v4.1-flash-1017"/>
+        <server name="OPENROUTER_FALLBACK_MODEL" value=""/>
+        <server name="AI_MODEL_CHATBOT" value=""/>
+        <server name="AI_MODEL_CONTENT" value=""/>
+        <server name="AI_MODEL_SEARCH" value=""/>
+        <server name="AI_MODEL_PPDB" value=""/>
+        <server name="AI_MODEL_COMPLAINT" value=""/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

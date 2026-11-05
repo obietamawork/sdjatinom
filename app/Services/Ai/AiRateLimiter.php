@@ -47,6 +47,19 @@ class AiRateLimiter
     }
 
     /**
+     * Count one provider call against the site-wide daily budget.
+     * Returns false once today's limit is reached; a limit of 0 disables the cap.
+     */
+    public function attemptDaily(int $limit): bool
+    {
+        if ($limit <= 0) {
+            return true;
+        }
+
+        return RateLimiter::attempt('ai:daily:'.now()->toDateString(), $limit, fn () => null, 86400);
+    }
+
+    /**
      * Get the remaining attempts for a given feature and identifier.
      */
     public function remaining(AiFeature $feature, string $identifier): int

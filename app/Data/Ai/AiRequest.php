@@ -20,6 +20,7 @@ readonly class AiRequest
      * @param  float|null  $temperature  Optional temperature override.
      * @param  int|null  $maxTokens  Optional max tokens override.
      * @param  array<string, mixed>  $metadata  Non-sensitive metadata.
+     * @param  array<int, array{role: string, content: string}>  $history  Earlier turns (user/assistant), oldest first.
      */
     public function __construct(
         public readonly string $feature,
@@ -32,5 +33,23 @@ readonly class AiRequest
         public readonly ?float $temperature = null,
         public readonly ?int $maxTokens = null,
         public readonly array $metadata = [],
+        public readonly array $history = [],
     ) {}
+
+    public function withModel(string $model): self
+    {
+        return new self(
+            feature: $this->feature,
+            userContent: $this->userContent,
+            systemInstruction: $this->systemInstruction,
+            context: $this->context,
+            schema: $this->schema,
+            allowedActions: $this->allowedActions,
+            model: $model,
+            temperature: $this->temperature,
+            maxTokens: $this->maxTokens,
+            metadata: $this->metadata,
+            history: $this->history,
+        );
+    }
 }

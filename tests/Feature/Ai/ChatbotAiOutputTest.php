@@ -94,6 +94,29 @@ class ChatbotAiOutputTest extends TestCase
             ->assertJsonPath('answer', 'Maaf, informasi tersebut belum tersedia pada website sekolah. Silakan menghubungi pihak SD Negeri 1 Jatinom.');
     }
 
+    public function test_ppdb_status_question_points_to_tracking_not_a_generic_line(): void
+    {
+        $this->fake->queueStructuredSuccess(['answer' => 'Maaf, status pendaftaran belum tersedia pada website sekolah.']);
+
+        $answer = $this->ask('NIK anak saya 3312345678901234, apakah sudah terdaftar PPDB?')->json('answer');
+
+        $this->assertStringContainsString('Lacak Status PPDB', $answer);
+        $this->assertStringContainsString('kode pelacakan', $answer);
+
+        // The AI itself is told the tracking page exists, so it can answer this directly.
+        $context = collect($this->fake->getLastRequest()['request']->context)->pluck('content')->implode("\n");
+        $this->assertStringContainsString('kode pelacakan', $context);
+    }
+
+    public function test_complaint_status_question_points_to_tracking(): void
+    {
+        $this->fake->queueStructuredSuccess(['answer' => 'Maaf, status laporan belum tersedia pada website sekolah.']);
+
+        $answer = $this->ask('bagaimana cek status pengaduan saya?')->json('answer');
+
+        $this->assertStringContainsString('kode pelacakan', $answer);
+    }
+
     public function test_schema_instruction_tells_the_model_allowed_enum_values(): void
     {
         Config::set('services.openrouter.api_key', 'sk-test-key');

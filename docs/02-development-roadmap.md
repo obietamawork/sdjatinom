@@ -267,6 +267,19 @@ A phase is complete only when:
 - [ ] Redeploy the current build to production (production still runs a pre-`1d66c95` build).
 - [ ] Owner: add the cPanel cron entry for `schedule:run` (see `docs/40-cpanel-rumahweb-deploy.md`).
 
+## AI Production Hardening (2026-11-05)
+
+- [x] Global kill switch, per-feature model, and daily request budget in `AiManager`.
+- [x] Model reasoning off by default (`AI_REASONING_ENABLED`).
+- [x] Visitor NIK/phone/email redacted before school chatbot and AI search calls.
+- [x] School chatbot conversation memory (3 redacted turns) and follow-up retrieval.
+- [x] AI search summary cache and `/cari` throttle.
+- [x] Content assistant output budgets; unused action field removed.
+- [x] PPDB/complaint status questions point to tracking pages.
+- [x] Admin AI status card and live connection test (no SSH needed).
+- [x] Live evaluation with `deepseek/deepseek-v4.1-flash-1017` documented in docs/32.
+- [ ] Owner: update server `.env` model lines and run **Tes Koneksi AI** after deploy.
+
 Live production delivery still requires the real HTTPS domain, Resend API key,
 verified sender domain/address, and production database credentials. These values
 must be placed directly in the server `.env`, never committed to the repository.

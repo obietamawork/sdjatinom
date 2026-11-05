@@ -41,6 +41,8 @@
         </a>
     </div>
 
+    <x-admin.ai-status :health="$aiStatus" compact />
+
     {{-- Summary Cards --}}
     <h2 class="h6 fw-bold small text-muted text-uppercase mb-2">Konten Situs</h2>
     <div class="admin-stats">

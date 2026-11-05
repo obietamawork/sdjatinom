@@ -59,12 +59,13 @@ class AiConfigTest extends TestCase
 
     public function test_default_model_is_correct(): void
     {
-        $this->assertEquals('nvidia/nemotron-3-ultra-550b-a55b:free', config('ai.default_model'));
+        $this->assertEquals('deepseek/deepseek-v4.1-flash-1017', config('ai.default_model'));
     }
 
     public function test_fallback_model_is_correct(): void
     {
-        $this->assertEquals('deepseek/deepseek-v4-flash', config('ai.fallback_model'));
+        // Empty on purpose: a failed primary call falls back to the database answer, never a :free model.
+        $this->assertSame('', (string) config('ai.fallback_model'));
     }
 
     public function test_openrouter_base_url_default(): void

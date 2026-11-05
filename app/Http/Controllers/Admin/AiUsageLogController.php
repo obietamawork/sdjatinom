@@ -7,12 +7,14 @@ use App\Enums\AiFeature;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FilterAiUsageLogRequest;
 use App\Models\AiUsageLog;
+use App\Services\Ai\AiHealthService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class AiUsageLogController extends Controller
 {
-    public function index(FilterAiUsageLogRequest $request): View
+    public function index(FilterAiUsageLogRequest $request, AiHealthService $health): View
     {
         $filters = $request->validated();
         $query = $this->filteredQuery($filters);
@@ -32,7 +34,19 @@ class AiUsageLogController extends Controller
             'features' => AiFeature::cases(),
             'errorCategories' => AiErrorCategory::cases(),
             'metrics' => $metrics,
+            'health' => $health->status(),
         ]);
+    }
+
+    /**
+     * Send one real request through the AI pipeline and report the outcome.
+     */
+    public function test(AiHealthService $health): RedirectResponse
+    {
+        $result = $health->probe();
+
+        return redirect()->route('admin.ai-usage.index')
+            ->with($result['ok'] ? 'success' : 'error', $result['message']);
     }
 
     /** @param array<string, mixed> $filters */

@@ -129,22 +129,28 @@ semua fitur AI berjalan dalam mode cadangan ("Kesalahan Konfigurasi"). Langkah a
    ```text
    AI_ENABLED=true
    OPENROUTER_API_KEY=<kunci dari OpenRouter>
-   OPENROUTER_MODEL=deepseek/deepseek-v4-flash
+   OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash-1017
    OPENROUTER_FALLBACK_MODEL=
-   AI_MODEL_CHATBOT=deepseek/deepseek-v4-flash
-   AI_MODEL_CONTENT=deepseek/deepseek-v4-flash
-   AI_MODEL_SEARCH=deepseek/deepseek-v4-flash
-   AI_MODEL_PPDB=deepseek/deepseek-v4-flash
-   AI_MODEL_COMPLAINT=deepseek/deepseek-v4-flash
+   AI_MODEL_CHATBOT=deepseek/deepseek-v4.1-flash-1017
+   AI_MODEL_CONTENT=deepseek/deepseek-v4.1-flash-1017
+   AI_MODEL_SEARCH=deepseek/deepseek-v4.1-flash-1017
+   AI_MODEL_PPDB=deepseek/deepseek-v4.1-flash-1017
+   AI_MODEL_COMPLAINT=deepseek/deepseek-v4.1-flash-1017
+   AI_DAILY_REQUEST_LIMIT=2000
+   AI_REASONING_ENABLED=false
    ```
 
-3. Uji chatbot: tanya "fasilitas apa saja?". Respons tidak boleh lagi berisi kode fallback.
-4. Pantau biaya dan kegagalan di **Admin → Audit Penggunaan AI**.
+3. Admin → **Audit Penggunaan AI** → klik **Tes Koneksi AI**. Harus "Koneksi AI berhasil".
+4. Uji chatbot: tanya "fasilitas apa saja?". Respons tidak boleh berisi kode fallback.
+5. Pantau status di kartu **Status AI** pada dasbor admin.
 
-`deepseek/deepseek-v4-flash` berbayar tetapi sangat murah (sekitar $0,09 per sejuta
-token input pada 3 November 2026). Model `:free` dibatasi kuota harian dan tidak cocok
-untuk data PPDB/pengaduan. Harga dan ketersediaan model dapat berubah; periksa di
-openrouter.ai/models sebelum mengganti.
+`deepseek/deepseek-v4.1-flash-1017` dipilih pemilik pada 5 November 2026 dan lulus audit
+langsung (fasilitas, pertanyaan lanjutan, uji halusinasi, prompt injection, data pribadi,
+pencarian, PPDB, pengaduan, asisten konten). Tarif saat itu: $0,15 per sejuta token input
+dan $0,60 per sejuta token output. `AI_DAILY_REQUEST_LIMIT` membatasi biaya harian;
+setelah batas tercapai pengunjung tetap mendapat jawaban dari database. Model `:free`
+dibatasi kuota dan tidak cocok untuk data PPDB/pengaduan. Harga dan ketersediaan model
+dapat berubah; periksa di openrouter.ai/models sebelum mengganti.
 
 - [ ] Untuk chatbot PPDB dan pengaduan, pilih model **berbayar** dengan kebijakan
   tanpa pencatatan/pelatihan data (isi `AI_MODEL_PPDB` dan `AI_MODEL_COMPLAINT`).

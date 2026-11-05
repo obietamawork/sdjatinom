@@ -34,6 +34,17 @@ class ContentAssistantService
         'suggest_alt_text' => 'Sarankan alt text',
     ];
 
+    /**
+     * Output budget per task. A full rewrite of a 6,000-character article needs
+     * room for the whole text plus JSON; short tasks stay cheap.
+     */
+    private const OUTPUT_TOKENS = [
+        'improve' => 3200,
+        'suggest_titles' => 400,
+        'meta_description' => 300,
+        'suggest_alt_text' => 200,
+    ];
+
     public function __construct(private readonly AiManager $ai) {}
 
     /**
@@ -47,6 +58,7 @@ class ContentAssistantService
             systemInstruction: $this->systemInstruction($action),
             schema: $this->schema(),
             model: config('ai.models.content_assistant') ?: null,
+            maxTokens: self::OUTPUT_TOKENS[$action] ?? null,
             metadata: [
                 'session_hash' => $sessionHash,
                 'assistant_action' => $action,
@@ -131,6 +143,8 @@ class ContentAssistantService
     }
 
     /**
+     * Suggested actions are not used here: the admin applies text manually.
+     *
      * @return array<string, mixed>
      */
     private function schema(): array
@@ -139,16 +153,14 @@ class ContentAssistantService
             'fields' => [
                 'suggested_text' => 'string',
                 'warnings' => 'array',
-                'suggested_actions' => 'array',
             ],
-            'required' => ['suggested_text', 'warnings', 'suggested_actions'],
+            'required' => ['suggested_text', 'warnings'],
             'max_lengths' => [
-                'suggested_text' => 5000,
+                'suggested_text' => 7000,
             ],
-            'max_output_length' => 7000,
+            'max_output_length' => 9000,
             'defaults' => [
                 'warnings' => [],
-                'suggested_actions' => [],
             ],
         ];
     }

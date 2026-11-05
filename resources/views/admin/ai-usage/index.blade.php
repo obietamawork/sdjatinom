@@ -8,6 +8,8 @@
         <p class="text-muted mb-0">Metadata operasional tanpa prompt, respons mentah, alamat IP, atau token sesi.</p>
     </div>
 
+    <x-admin.ai-status :health="$health" />
+
     <div class="admin-stats mb-4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <div class="admin-stat-card"><span class="admin-stat-card__label">Permintaan</span><strong class="admin-stat-card__value">{{ number_format($metrics['total'], 0, ',', '.') }}</strong></div>
         <div class="admin-stat-card"><span class="admin-stat-card__label">Berhasil</span><strong class="admin-stat-card__value">{{ number_format($metrics['success'], 0, ',', '.') }}</strong></div>

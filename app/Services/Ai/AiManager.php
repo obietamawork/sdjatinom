@@ -28,6 +28,21 @@ class AiManager
      */
     public function generate(AiRequest $request, string $mode = 'fallback'): AiResponse
     {
+        // 0. Global kill switch: AI_ENABLED=false turns every AI feature off at once.
+        if (! config('ai.enabled', false)) {
+            if ($mode === 'throw') {
+                throw new \RuntimeException('AI is disabled (AI_ENABLED=false).');
+            }
+
+            return $this->fallback->fallback($request, AiErrorCategory::Disabled);
+        }
+
+        // Per-feature model (AI_MODEL_CHATBOT, AI_MODEL_SEARCH, ...) unless the caller chose one.
+        $featureModel = config("ai.models.{$request->feature}");
+        if ($request->model === null && is_string($featureModel) && $featureModel !== '') {
+            $request = $request->withModel($featureModel);
+        }
+
         // 1. Feature flag check
         $featureEnabled = config("ai.features.{$request->feature}", false);
 
@@ -72,6 +87,20 @@ class AiManager
         } catch (\RuntimeException $e) {
             if ($mode === 'throw') {
                 throw $e;
+            }
+
+            return $this->fallback->fallback($request, AiErrorCategory::RateLimited);
+        }
+
+        // Site-wide daily budget: bots rotating sessions or IPs cannot run up the bill.
+        if (! $this->rateLimiter->attemptDaily((int) config('ai.daily_request_limit', 0))) {
+            Log::warning('AI daily request limit reached; serving non-AI fallbacks until tomorrow.', [
+                'feature' => $request->feature,
+                'limit' => (int) config('ai.daily_request_limit', 0),
+            ]);
+
+            if ($mode === 'throw') {
+                throw new \RuntimeException('AI daily request limit reached.');
             }
 
             return $this->fallback->fallback($request, AiErrorCategory::RateLimited);

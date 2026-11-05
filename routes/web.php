@@ -110,7 +110,9 @@ Route::prefix('ppdb')->name('ppdb.')->controller(PpdbController::class)->group(f
 });
 
 // Public AI-assisted search and school information chatbot
-Route::get('/cari', PublicSearchController::class)->name('search.index');
+Route::get('/cari', PublicSearchController::class)
+    ->middleware('throttle:30,1')
+    ->name('search.index');
 Route::post('/chatbot/sekolah', PublicSchoolChatbotController::class)
     ->middleware('throttle:20,1')
     ->name('chatbot.school');

@@ -37,9 +37,9 @@ return [
     |
     */
 
-    'default_model' => env('OPENROUTER_MODEL', 'nvidia/nemotron-3-ultra-550b-a55b:free'),
+    'default_model' => env('OPENROUTER_MODEL', 'deepseek/deepseek-v4.1-flash-1017'),
 
-    'fallback_model' => env('OPENROUTER_FALLBACK_MODEL', 'deepseek/deepseek-v4-flash'),
+    'fallback_model' => env('OPENROUTER_FALLBACK_MODEL', ''),
 
     /*
     |--------------------------------------------------------------------------
@@ -132,6 +132,14 @@ return [
     'max_input_characters' => (int) env('AI_MAX_INPUT_CHARACTERS', 12000),
 
     'max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 1200),
+
+    // Site-wide cap on provider calls per day (all features). After it, visitors get
+    // the non-AI answers until midnight. 0 disables the cap.
+    'daily_request_limit' => (int) env('AI_DAILY_REQUEST_LIMIT', 2000),
+
+    // Measured 2026-11-05 on deepseek-v4-flash: reasoning off answered in ~1.4 s instead
+    // of ~5 s with equally valid JSON. Turn on only for a task that needs it.
+    'reasoning_enabled' => (bool) env('AI_REASONING_ENABLED', false),
 
     'temperature' => (float) env('AI_TEMPERATURE', 0.2),
 

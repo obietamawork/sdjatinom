@@ -5,6 +5,8 @@ namespace App\Services\Ai\Features;
 use App\Data\Ai\AiRequest;
 use App\Enums\AiFeature;
 use App\Services\Ai\AiManager;
+use App\Services\Ai\AiSensitiveDataRedactor;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class AiSearchService
@@ -12,6 +14,7 @@ class AiSearchService
     public function __construct(
         private readonly GroundedContentRetrievalService $retrieval,
         private readonly AiManager $ai,
+        private readonly AiSensitiveDataRedactor $redactor,
     ) {}
 
     /**
@@ -35,21 +38,31 @@ class AiSearchService
             ];
         }
 
+        $context = collect($results)->take(5)->map(fn (array $source) => [
+            'title' => "{$source['type']}: {$source['title']}",
+            'content' => Str::limit($source['excerpt'], 800, ''),
+        ])->all();
+
+        // Same query over the same content gives the same summary: reuse it instead of
+        // paying for another call. Editing the content changes the key.
+        $cacheKey = 'ai_search:'.sha1(Str::lower(Str::squish($query)).'|'.json_encode($context));
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return [...$cached, 'results' => $results];
+        }
+
         $response = $this->ai->generate(new AiRequest(
             feature: AiFeature::AiSearch->value,
-            userContent: Str::limit($query, 500, ''),
+            userContent: Str::limit($this->redactor->redact($query), 500, ''),
             systemInstruction: $this->systemInstruction(),
-            context: collect($results)->take(5)->map(fn (array $source) => [
-                'title' => "{$source['type']}: {$source['title']}",
-                'content' => Str::limit($source['excerpt'], 800, ''),
-            ])->all(),
+            context: $context,
             schema: $this->schema(),
             metadata: [
                 'session_hash' => $sessionHash,
             ],
         ));
 
-        return [
+        $result = [
             'query' => (string) (($response->structuredData['normalized_query'] ?? null) ?: $query),
             'summary' => $response->success ? (string) ($response->structuredData['summary'] ?? '') : null,
             'results' => $results,
@@ -57,6 +70,12 @@ class AiSearchService
             'fallback_used' => ! $response->success,
             'fallback_reason' => $response->success ? null : ($response->fallbackReason ?? $response->errorCategory),
         ];
+
+        if ($response->success) {
+            Cache::put($cacheKey, collect($result)->except('results')->all(), now()->addHours(6));
+        }
+
+        return $result;
     }
 
     private function systemInstruction(): string

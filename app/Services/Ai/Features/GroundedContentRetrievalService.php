@@ -230,13 +230,13 @@ class GroundedContentRetrievalService
                 'title' => 'PPDB',
                 'type' => 'Layanan sekolah',
                 'url' => route('ppdb.index'),
-                'excerpt' => 'Halaman PPDB memuat informasi persyaratan, jadwal, alur pendaftaran, dan formulir resmi jika periode pendaftaran tersedia.',
+                'excerpt' => 'Halaman PPDB memuat informasi persyaratan, jadwal, alur pendaftaran, dan formulir resmi jika periode pendaftaran tersedia. Status pendaftaran dicek sendiri oleh orang tua di menu Lacak Status PPDB dengan kode pelacakan dari bukti pendaftaran; chat tidak dapat mengecek data pribadi.',
             ],
             'complaint' => [
                 'title' => 'Kritik, Saran, dan Pengaduan',
                 'type' => 'Layanan sekolah',
                 'url' => route('complaints.index'),
-                'excerpt' => 'Halaman Kritik, Saran, dan Pengaduan memuat penjelasan privasi dan formulir resmi untuk mengirim laporan.',
+                'excerpt' => 'Halaman Kritik, Saran, dan Pengaduan memuat penjelasan privasi dan formulir resmi untuk mengirim laporan, boleh anonim. Status laporan dicek di menu Lacak Pengaduan dengan kode pelacakan dari bukti pengiriman.',
             ],
             'news' => [
                 'title' => 'Berita',
