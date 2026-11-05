@@ -38,11 +38,27 @@ class AiSchemaValidator
         // Parse JSON
         $data = json_decode($cleaned, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        // Models sometimes add a sentence before or after the object; use the object itself.
+        if (! is_array($data)) {
+            $start = strpos($cleaned, '{');
+            $end = strrpos($cleaned, '}');
+
+            if ($start !== false && $end !== false && $end > $start) {
+                $data = json_decode(substr($cleaned, $start, $end - $start + 1), true);
+            }
+        }
+
+        if (! is_array($data)) {
             return new AiStructuredResult(
                 valid: false,
                 error: 'Invalid JSON: '.json_last_error_msg(),
             );
+        }
+
+        // Only declared fields pass through: an extra field can neither break a
+        // valid answer nor smuggle unvalidated data into the application.
+        if ($schema->fields !== []) {
+            $data = array_intersect_key($data, $schema->fields);
         }
 
         foreach ($schema->defaults as $field => $default) {

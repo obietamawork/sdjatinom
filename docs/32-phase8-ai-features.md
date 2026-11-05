@@ -91,6 +91,30 @@ Without AI (no API key, provider error, rate limit), the chatbot answers list qu
 from those records: "Fasilitas yang tercatat di website sekolah: A, B. Detail lengkap ada
 di halaman Fasilitas." An empty category keeps the existing pointer to its page.
 
+### Conversational questions
+
+A question that matches no school record ("kamu AI?", greetings, vague requests) still
+goes to the AI, with a stricter instruction and only a map of public services as context.
+The model may greet, explain what it can help with, ask what the user means, and point
+to services, but is told not to state any school fact. If the AI fails, the existing
+"informasi belum tersedia" reply is used.
+
+### Structured output tolerance
+
+Before 2026-11-05 a correct AI answer was discarded when the model wrote
+`confidence: "tinggi"`, suggested an unknown action, or put a sentence around the JSON,
+so visitors only saw the deterministic fallback. Now:
+
+- The school chatbot schema asks only for `answer` (links come from the database).
+- The validator extracts the JSON object from surrounding prose and drops fields the
+  schema does not declare.
+- The provider tells the model every enum value and max length the validator enforces.
+- A rejected output logs the validator reason (field names only, no prompt or answer
+  text) to `storage/logs` as "AI structured output rejected."
+
+Features that use `suggested_actions` (PPDB/complaint chatbots, content assistant) still
+reject the whole response on a non-whitelisted action, as a prompt-injection signal.
+
 ## AI Content Assistant
 
 Route: `POST /admin/ai/content-assistant`

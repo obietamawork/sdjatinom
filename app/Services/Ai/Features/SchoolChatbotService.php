@@ -59,12 +59,7 @@ class SchoolChatbotService
         $sourceLinksEnabled = (bool) config('ai.features.source_links', false);
 
         if ($sources === []) {
-            return [
-                'answer' => 'Maaf, informasi tersebut belum tersedia pada website sekolah. Silakan menghubungi pihak SD Negeri 1 Jatinom.',
-                'sources' => [],
-                'fallback_used' => true,
-                'fallback_reason' => 'no_grounded_sources',
-            ];
+            return $this->conversationalAnswer($question, $sessionHash);
         }
 
         $response = $this->ai->generate(new AiRequest(
@@ -98,6 +93,49 @@ class SchoolChatbotService
         return [
             'answer' => trim((string) $answer),
             'sources' => $sourceLinksEnabled ? collect($sources)->map->toArray()->values()->all() : [],
+            'fallback_used' => $response->fallbackUsed,
+            'fallback_reason' => $response->fallbackReason,
+        ];
+    }
+
+    /**
+     * No school record matches (greetings, "kamu AI?", vague questions). The AI may
+     * converse and guide, but it only receives the public service map, so it has
+     * no school facts it could state or invent from.
+     *
+     * @return array<string, mixed>
+     */
+    private function conversationalAnswer(string $question, ?string $sessionHash): array
+    {
+        $unavailable = [
+            'answer' => 'Maaf, informasi tersebut belum tersedia pada website sekolah. Silakan menghubungi pihak SD Negeri 1 Jatinom.',
+            'sources' => [],
+            'fallback_used' => true,
+            'fallback_reason' => 'no_grounded_sources',
+        ];
+
+        $response = $this->ai->generate(new AiRequest(
+            feature: AiFeature::SchoolChatbot->value,
+            userContent: Str::limit($question, 1000, ''),
+            systemInstruction: $this->conversationalInstruction(),
+            context: [['title' => 'Layanan website resmi', 'content' => $this->serviceMap()]],
+            schema: $this->schema(),
+            metadata: [
+                'session_hash' => $sessionHash,
+            ],
+        ));
+
+        $answer = $response->success
+            ? $this->cleanAnswerFormatting((string) ($response->structuredData['answer'] ?? ''))
+            : '';
+
+        if ($answer === '') {
+            return $unavailable;
+        }
+
+        return [
+            'answer' => $answer,
+            'sources' => [],
             'fallback_used' => $response->fallbackUsed,
             'fallback_reason' => $response->fallbackReason,
         ];
@@ -214,7 +252,41 @@ class SchoolChatbotService
         ]);
     }
 
+    private function conversationalInstruction(): string
+    {
+        return implode("\n", [
+            'Anda adalah asisten AI resmi website SD Negeri 1 Jatinom.',
+            'Jawab dalam Bahasa Indonesia yang hangat, ringkas (maksimal 3 kalimat), dan profesional.',
+            'Pertanyaan ini tidak cocok dengan data sekolah mana pun di website.',
+            'Anda boleh membalas sapaan, menjelaskan bahwa Anda asisten AI website sekolah, menjelaskan apa saja yang bisa ditanyakan, menanyakan maksud pengguna, dan mengarahkan ke layanan pada konteks.',
+            'Jangan menyebut fakta apa pun tentang sekolah (nama orang, jadwal, biaya, alamat, prestasi, aturan) karena tidak ada data sekolah yang diberikan.',
+            'Jika pengguna meminta informasi sekolah yang spesifik, katakan bahwa informasinya belum tersedia di website, lalu sarankan layanan terkait atau menghubungi sekolah.',
+            'Jangan membuat keputusan PPDB atau status pengaduan.',
+            'Jangan gunakan Markdown atau menulis URL.',
+            'Balas hanya JSON valid sesuai schema.',
+        ]);
+    }
+
     /**
+     * Public pages and chat services the assistant may point to. Contains no school facts.
+     */
+    private function serviceMap(): string
+    {
+        return implode("\n", [
+            'Halaman Sekolah: profil, sejarah, visi misi, struktur organisasi.',
+            'Berita, Pengumuman, dan Agenda kegiatan sekolah.',
+            'Guru dan Staf, Fasilitas, Prestasi, dan Unduhan dokumen publik.',
+            'Galeri Foto dan Galeri Video.',
+            'PPDB: informasi pendaftaran siswa baru, formulir, dan lacak status dengan kode pelacakan.',
+            'Kritik, Saran, dan Pengaduan: bisa anonim, dengan kode pelacakan.',
+            'Kontak sekolah dan Pencarian.',
+            'Di chat ini, menu "Pendaftaran PPDB" dan "Pengaduan" bisa memandu pengisian langkah demi langkah.',
+        ]);
+    }
+
+    /**
+     * Only the answer is used; links come from the database, not the model.
+     *
      * @return array<string, mixed>
      */
     private function schema(): array
@@ -222,22 +294,12 @@ class SchoolChatbotService
         return [
             'fields' => [
                 'answer' => 'string',
-                'suggested_actions' => 'array',
-                'sources' => 'array',
-                'confidence' => 'string',
             ],
-            'required' => ['answer', 'suggested_actions'],
-            'enums' => [
-                'confidence' => ['low', 'medium', 'high'],
-            ],
+            'required' => ['answer'],
             'max_lengths' => [
                 'answer' => 1200,
             ],
             'max_output_length' => 3000,
-            'defaults' => [
-                'suggested_actions' => [],
-                'sources' => [],
-            ],
         ];
     }
 }

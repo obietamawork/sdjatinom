@@ -64,6 +64,8 @@ class AiSearchService
         return implode("\n", [
             'Anda membantu merangkum hasil pencarian website SD Negeri 1 Jatinom.',
             'Database Laravel tetap menjadi sumber hasil yang otoritatif.',
+            'Tulis summary 1-3 kalimat dalam Bahasa Indonesia yang natural, langsung menjawab apa yang dicari pengguna berdasarkan konteks.',
+            'Jangan menyalin teks konteks apa adanya dan jangan menulis URL atau Markdown.',
             'Jangan menambahkan hasil baru di luar konteks.',
             'Balas hanya JSON valid sesuai schema.',
         ]);

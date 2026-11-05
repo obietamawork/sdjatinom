@@ -348,6 +348,15 @@ class OpenRouterProvider implements AiProvider
             $lines[] = 'Field wajib: '.implode(', ', $required).'.';
         }
 
+        // State every rule the validator enforces, so a correct answer is not rejected.
+        foreach ($schema['enums'] ?? [] as $field => $allowed) {
+            $lines[] = "Nilai {$field} wajib salah satu dari (tulis persis, huruf kecil): ".implode(', ', $allowed).'.';
+        }
+
+        foreach ($schema['max_lengths'] ?? [] as $field => $maxLength) {
+            $lines[] = "Panjang {$field} maksimal {$maxLength} karakter.";
+        }
+
         if ($defaults !== []) {
             $lines[] = 'Jika tidak ada isi untuk field array seperti suggested_actions, sources, atau warnings, gunakan array kosong [].';
         }

@@ -117,6 +117,13 @@ class AiManager
                     $elapsedMs,
                 );
 
+                // The validator message names fields only, never prompt or answer text.
+                Log::warning('AI structured output rejected.', [
+                    'feature' => $request->feature,
+                    'model' => $response->resolvedModel ?? $response->model,
+                    'reason' => $validationResult->error,
+                ]);
+
                 if ($mode === 'throw') {
                     throw new \RuntimeException('Structured output validation failed: '.($validationResult->error ?? 'unknown'));
                 }

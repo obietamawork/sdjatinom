@@ -69,6 +69,8 @@ class Phase8AiFeaturesTest extends TestCase
 
     public function test_school_chatbot_missing_grounded_content_uses_non_ai_fallback(): void
     {
+        $this->fake->queueProviderError();
+
         $response = $this->postJson(route('chatbot.school'), [
             'question' => 'Apa warna seragam hari galaksi?',
         ]);
@@ -76,8 +78,20 @@ class Phase8AiFeaturesTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('fallback_used', true)
             ->assertJsonPath('sources', []);
+    }
 
-        $this->assertSame(0, $this->fake->getCallCount());
+    public function test_school_chatbot_missing_grounded_content_gives_ai_no_school_facts(): void
+    {
+        $this->fake->queueStructuredSuccess(['answer' => 'Informasi seragam belum tersedia di website sekolah.']);
+
+        $this->postJson(route('chatbot.school'), ['question' => 'Apa warna seragam hari galaksi?'])
+            ->assertOk()
+            ->assertJsonPath('answer', 'Informasi seragam belum tersedia di website sekolah.')
+            ->assertJsonPath('sources', []);
+
+        $context = $this->fake->getLastRequest()['request']->context;
+        $this->assertCount(1, $context);
+        $this->assertSame('Layanan website resmi', $context[0]['title']);
     }
 
     public function test_school_chatbot_displays_transactional_service_menu_without_direct_navigation_links(): void
