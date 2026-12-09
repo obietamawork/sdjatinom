@@ -3,6 +3,7 @@
 The official website and content management system of SD Negeri 1 Jatinom, a public elementary school in Indonesia. It includes online student admission, a complaint service, and AI features that answer only from the school's own content.
 
 **Live site:** [https://sdn1jatinom.sch.id/](https://sdn1jatinom.sch.id/)
+
 **My role:** Sole developer on a freelance project for a real client. I built and deployed the whole application.
 
 ### Highlights
