@@ -67,6 +67,6 @@ akses langsung ke `.user.ini` ditolak dengan HTTP 403.
 ## Verifikasi produksi yang tetap wajib
 
 Pemeriksaan lokal tidak menggantikan acceptance test pada domain dan hosting
-sebenarnya. Pemilik tetap harus menjalankan checklist pada
-`PERLU_DILAKUKAN.md`, khususnya HTTPS, Resend, retensi data, backup/restore,
+sebenarnya. Pemilik tetap harus menjalankan checklist serah terima (diberikan
+terpisah kepada sekolah), khususnya HTTPS, Resend, retensi data, backup/restore,
 izin file privat, perangkat nyata, dan `deployment:audit --production`.

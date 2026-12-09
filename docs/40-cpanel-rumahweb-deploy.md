@@ -95,8 +95,8 @@ belum aktif, izin `storage`, atau `.env` tidak terekstrak.
 ## 6. Isi konten
 
 Admin → **Pengaturan Situs** (alamat, telepon, email, jam layanan, peta, media sosial),
-lalu halaman profil, guru, fasilitas, berita, dan **Periode PPDB**. Lihat
-`PERLU_DILAKUKAN.md` di repositori untuk daftar lengkap.
+lalu halaman profil, guru, fasilitas, berita, dan **Periode PPDB**. Daftar
+lengkapnya ada di checklist serah terima yang diberikan terpisah kepada sekolah.
 
 ## 7. Setelah layanan lain siap
 
